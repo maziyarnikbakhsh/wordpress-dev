@@ -163,6 +163,11 @@ Incorporating `wp-block-themes` and `wordpress-block-theming` standards:
 
 ### A. Registration & Diff-Safe Engine (`inc/fields-config.php`, `inc/fields.php`)
 - **Allowed types:** `text`, `textarea`, `rich`, `url`, `email`, `int`, `bool`, `image` (attachment ID), `select`, `array` (repeater with full JSON schema + `additionalProperties => false`).
+- **No Default Placeholder Text:** Content fields MUST NOT have default placeholder text (`default => ''` for strings/urls/emails, `0` for `int`/`image`, `array()` for repeaters). Editors/AI must explicitly fill content.
+- **Required Fields (`required => true`):** Show a `*` indicator and HTML5 `required` attribute in the metabox **only when the parent section is enabled** (so hidden sections never block saving), plus a non-blocking admin notice if an enabled section has empty required fields (keeping REST/MCP partial writes flexible).
+- **Section Visibility Toggles (`mytheme_<section>_enabled`):** Every page section has a `bool` toggle (default `true`). In PHP templates/dynamic blocks, if `<section>_enabled` is `false` **OR all content fields in that section are empty**, skip rendering the section completely (**zero HTML output** — never use CSS `display: none` or `hidden`).
+- **Empty Field Suppression:** If any individual field is empty, **do NOT render that field or its wrapper HTML tag** (e.g., no empty `<p></p>`, `<a class="button"></a>`, or `<img>`).
+- **Client-Friendly Repeater Metabox (Zero JSON in Admin):** Never render raw JSON textareas in wp-admin. For variable-count `array` repeaters, render simple HTML inputs + media picker per row with **"Add Row" / "Remove"** buttons (managed by lightweight admin JS), while still registering the full `array` JSON schema in `show_in_rest` for MCP/REST. Use fixed numbered keys only for sections with a fixed item count.
 - **Post type support:** Every post type with fields MUST have `'show_in_rest' => true` and `'custom-fields'` support.
 - **Closure-wrapped sanitizers:** Always wrap `sanitize_callback` in a closure calling `mytheme_sanitize_field( $value, $field )` (never pass `esc_url_raw` directly).
 - **Auth callbacks:** `edit_post` for post meta, `edit_term` for term meta, `edit_user` for user meta, `manage_options` for `register_setting`.
@@ -183,8 +188,8 @@ Incorporating `wp-block-themes` and `wordpress-block-theming` standards:
    ```
 2. **Custom Image Binding Source (`mytheme/image`):**
    Since image metafields store integer attachment IDs (for clean REST/MCP uploads via `/wp/v2/media`), register `mytheme/image` in `inc/setup.php` using `register_block_bindings_source()` to resolve `url` and `alt` from the attachment ID.
-3. **Dynamic Blocks / PHP Patterns for Repeaters & Conditional Logic:**
-   For `array` repeaters (e.g., `mytheme_cards`), `select` layout switches, or hiding empty optional blocks, register a server-rendered block (`render.php`) or PHP pattern that reads `mytheme_field()` and escapes every output (`esc_html`, `esc_attr`, `esc_url`, `wp_get_attachment_image`).
+3. **Dynamic Blocks / PHP Patterns for Conditional Rendering & Repeaters (Recommended for Metafield Pages):**
+   Because static Block Bindings cannot strip empty wrapper HTML or hide an entire section server-side, register server-rendered blocks (`render.php`) or PHP patterns/templates that check `mytheme_field( '<section>_enabled' )` and skip empty fields/sections completely with full escaping (`esc_html`, `esc_attr`, `esc_url`, `wp_get_attachment_image`).
 4. **Gutenberg Sidebar (`assets/js/fields-sidebar.js`):**
    For short fields marked `'sidebar' => true`, enqueue a no-build `PluginDocumentSettingPanel` script using `wp.coreData.useEntityProp( 'postType', postType, 'meta' )`.
 
@@ -357,6 +362,7 @@ Test all key pages (Home, Landing, Blog, Contact, Shop, Single Product, Cart, Ch
 - [ ] Performance, LiteSpeed & A11y: self-hosted fonts in `theme.json`, no inline `<style>`/`<script>` bloat, strict per-page conditional CSS/JS (`inc/assets.php`), `fetchpriority="high"` + `data-no-lazy="1"` on LCP hero, no `session_start()`, LSCache auto-purge on REST meta updates, ≥ 4.5:1 contrast, `skip-link`, `prefers-reduced-motion`.
 - [ ] `theme.json` validates against schema v3; `parts/` has no subdirectories; Site Editor reflects styles; `primary`, `topbar`, `mobile`, and `footer` menus are managed from `Appearance → Menus`.
 - [ ] REST `OPTIONS /wp/v2/pages` (and CPTs/`product`) exposes all fields with types and descriptions, and `POST` updates render on the live page.
+- [ ] Metabox UX & Conditional Output: zero JSON in admin UI (simple Add/Remove repeater rows), no default placeholder text on content fields, conditional `required` on enabled sections, empty fields render zero wrapper HTML, and disabled sections output zero HTML (no CSS `display: none`).
 - [ ] `wpml-config.xml` covers all custom fields, CPTs, taxonomies, and site-wide options.
 - [ ] Rank Math / Yoast owns `<title>` and meta tags without duplication.
 - [ ] WooCommerce Shop, Product, Cart, Checkout, and My Account pages render cleanly, with zero outdated template overrides and WooCommerce assets excluded from non-WC pages.
