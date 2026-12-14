@@ -67,7 +67,7 @@ Once the frontier is empty, present:
 Wait for explicit approval before writing any code. Execute **one phase at a time** using `git`: after each phase, run `php -l` on PHP files and `node --check` on JS files, show a short summary/diff, commit, and wait for user approval before starting the next phase.
 
 ### Project Phase Plan (Default 8 Phases)
-- **Phase 1 — Scaffold & Design System:** `style.css`, `theme.json` (v3, self-hosted fonts, palette, typography, layout), `functions.php`, `inc/setup.php` (supports, textdomain, CPTs, taxonomies, `mytheme/image` Block Binding), `inc/assets.php` (conditional per-page asset loader), `parts/header.html`, `parts/footer.html`, `rtl.css`.
+- **Phase 1 — Scaffold & Design System:** `style.css`, `theme.json` (v3, self-hosted fonts, palette, typography, layout), `functions.php`, `inc/setup.php` (supports, textdomain, `register_nav_menus` for `primary`/`topbar`/`mobile`/`footer`, CPTs, taxonomies, `mytheme/image` Block Binding), `inc/assets.php` (conditional per-page asset loader), `parts/header.html`, `parts/footer.html`, `rtl.css`.
 - **Phase 2 — MCP-Ready Field Engine & Theme Options:** `inc/fields-config.php`, `inc/fields.php` (REST registration, closure sanitizers, `auth_callback`, diff-safe metabox, `mytheme_field()`), `inc/settings.php` (Theme Options + `register_setting`), and optional `assets/js/fields-sidebar.js`.
 - **Phase 3 — Templates, Patterns & Metafield-Built Pages:** `templates/*.html` (or Hybrid PHP templates) and `patterns/*.php` using Block Bindings (`core/post-meta`, `mytheme/image`) and escaped dynamic sections for repeaters/conditionals, referencing `uploads/` Attachment IDs.
 - **Phase 4 — SEO, WPML & Custom Plugins Integration:** `inc/seo.php` (Rank Math default / Yoast breadcrumbs & clean hand-off), `wpml-config.xml` (fields, CPTs, taxonomies, admin-texts), `inc/integrations.php` (Custom Search & Custom Login plugins with guards & fallbacks).
@@ -148,6 +148,14 @@ Incorporating `wp-block-themes` and `wordpress-block-theming` standards:
    - Include `.wp-site-blocks > footer { margin-block-start: 0; }` in `style.css`.
    - **Prohibited in templates/patterns:** No `<inner-blocks>` tags (expand full markup), no decorative HTML comments (`<!-- Hero Section -->` — only `<!-- wp:... -->` block comments), no emojis, and no unverified external/stock image URLs.
 3. **Template Parts Rule:** Files in `parts/` must live directly in `parts/` (never in nested subdirectories).
+4. **WordPress Admin Navigation Menus (`Appearance → Menus`):**
+   - Register four standard menu locations in `inc/setup.php` (`after_setup_theme`) via `register_nav_menus()`:
+     - `primary` — Primary Header Menu
+     - `topbar` — Topbar Menu (`depth => 1`)
+     - `mobile` — Mobile Drawer Menu (falls back to `primary` if unassigned)
+     - `footer` — Footer Menu (`depth => 1`)
+   - Render them cleanly via a dynamic block or PHP pattern using `wp_nav_menu()` with `has_nav_menu()`, `container => 'nav'`, escaped `container_aria_label`, and `fallback_cb => false` (keeps `Appearance → Menus` and **WPML Menu Sync** working natively even in Block Themes).
+   - Mobile menu drawer must support `aria-expanded`, `aria-controls`, `Esc` key close, and ≥ `44×44px` touch targets.
 
 ---
 
@@ -347,7 +355,7 @@ Test all key pages (Home, Landing, Blog, Contact, Shop, Single Product, Cart, Ch
 - [ ] `WP_DEBUG` and `WP_DEBUG_LOG` produce zero notices/warnings/deprecations in WordPress Playground (`docs/blueprint.json`).
 - [ ] All 5 Security Tests above pass (static scan, 401/403 auth, XSS/URL injection, CSRF nonce, diff-safe save).
 - [ ] Performance, LiteSpeed & A11y: self-hosted fonts in `theme.json`, no inline `<style>`/`<script>` bloat, strict per-page conditional CSS/JS (`inc/assets.php`), `fetchpriority="high"` + `data-no-lazy="1"` on LCP hero, no `session_start()`, LSCache auto-purge on REST meta updates, ≥ 4.5:1 contrast, `skip-link`, `prefers-reduced-motion`.
-- [ ] `theme.json` validates against schema v3; `parts/` has no subdirectories; Site Editor reflects styles.
+- [ ] `theme.json` validates against schema v3; `parts/` has no subdirectories; Site Editor reflects styles; `primary`, `topbar`, `mobile`, and `footer` menus are managed from `Appearance → Menus`.
 - [ ] REST `OPTIONS /wp/v2/pages` (and CPTs/`product`) exposes all fields with types and descriptions, and `POST` updates render on the live page.
 - [ ] `wpml-config.xml` covers all custom fields, CPTs, taxonomies, and site-wide options.
 - [ ] Rank Math / Yoast owns `<title>` and meta tags without duplication.
