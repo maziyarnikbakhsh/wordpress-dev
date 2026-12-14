@@ -214,7 +214,13 @@ Integrate the user's **Custom Search** and **Custom Login** plugins cleanly with
 ### Performance, LiteSpeed Compatibility & Core Web Vitals (LCP / CLS / INP)
 - **Self-Hosted Fonts:** Store `.woff2` fonts in `assets/fonts/` and declare them in `theme.json` (`settings.typography.fontFamilies[].fontFace`). Avoid external Google Fonts CDNs.
 - **Hero / LCP Image:** Render above-the-fold hero images with `loading="eager"`, `fetchpriority="high"`, and `data-no-lazy="1"` (so LiteSpeed Lazy Load never delays LCP); render below-the-fold images with `loading="lazy"` and explicit `width`/`height` or CSS `aspect-ratio` to prevent CLS.
-- **Conditional Assets & Defer:** Use `wp_enqueue_block_style()` for per-block CSS, load WooCommerce/page-specific assets only where needed, and use `array( 'strategy' => 'defer', 'in_footer' => true )` on non-critical scripts. Never use `time()`/`rand()` as asset versions (use `filemtime()` or theme version).
+- **No Inline CSS/JS Bloat:** Never hardcode `<style>` or `<script>` blocks inside templates, parts, or patterns. Keep all CSS and JS in external modular files under `assets/css/` and `assets/js/` (only use `wp_add_inline_script( ..., 'before' )` for minimal JSON config when strictly needed).
+- **Strict Per-Page Conditional Enqueuing (`inc/assets.php`):**
+  - Register assets first (`wp_register_style`, `wp_register_script`), then enqueue **only on the exact pages/templates/blocks that need them**:
+    - WooCommerce CSS/JS ONLY on `is_woocommerce() || is_cart() || is_checkout() || is_account_page()` (never on Contact, About, or Blog pages).
+    - Page-specific JS/CSS (e.g., contact page map/form, product gallery, sliders/accordions) ONLY when `is_page_template()`, `has_block()`, `is_singular()`, or `is_front_page()` matches.
+    - Per-block CSS via `wp_enqueue_block_style()` so styles load only when that block exists on the page.
+  - Use `array( 'strategy' => 'defer', 'in_footer' => true )` on non-critical scripts, and `filemtime()` or theme version (never `time()`/`rand()`).
 - **LiteSpeed Cache Compatibility (100% Cache-Hit Friendly):**
   - Never call `session_start()` or set custom PHP cookies on public frontend requests (which bypasses LSCache).
   - Keep cached HTML identical for guests: load dynamic user/cart state via WooCommerce AJAX fragments (`woocommerce_add_to_cart_fragments`) or LiteSpeed ESI (`litespeed_esi_load-*`) when available.
@@ -300,7 +306,7 @@ Test the theme locally in an isolated WordPress instance before touching any sta
 - [ ] `php -l`, `phpcs` (`WordPress-Extra` + `WordPress.Security`), `phpstan`, and `node --check` pass with 0 errors.
 - [ ] `WP_DEBUG` and `WP_DEBUG_LOG` produce zero notices/warnings/deprecations in WordPress Playground (`docs/blueprint.json`).
 - [ ] All 5 Security Tests above pass (static scan, 401/403 auth, XSS/URL injection, CSRF nonce, diff-safe save).
-- [ ] Performance, LiteSpeed & A11y: self-hosted fonts in `theme.json`, `fetchpriority="high"` + `data-no-lazy="1"` on LCP hero, no `session_start()`, LSCache auto-purge on REST meta updates, ≥ 4.5:1 contrast, `skip-link`, `prefers-reduced-motion`.
+- [ ] Performance, LiteSpeed & A11y: self-hosted fonts in `theme.json`, no inline `<style>`/`<script>` bloat, strict per-page conditional CSS/JS (`inc/assets.php`), `fetchpriority="high"` + `data-no-lazy="1"` on LCP hero, no `session_start()`, LSCache auto-purge on REST meta updates, ≥ 4.5:1 contrast, `skip-link`, `prefers-reduced-motion`.
 - [ ] `theme.json` validates against schema v3; `parts/` has no subdirectories; Site Editor reflects styles.
 - [ ] REST `OPTIONS /wp/v2/pages` (and CPTs/`product`) exposes all fields with types and descriptions, and `POST` updates render on the live page.
 - [ ] `wpml-config.xml` covers all custom fields, CPTs, taxonomies, and site-wide options.
