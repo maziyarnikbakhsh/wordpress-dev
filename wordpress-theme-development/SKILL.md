@@ -60,9 +60,21 @@ Before creating any file, interview the user relentlessly using the **Grill-Me**
      - **Custom Login Plugin:** How it renders (modal, dedicated login/register page template, or shortcode/block), header account/login button behavior, WooCommerce My Account integration/redirect, and logged-in state handling (AJAX/ESI so public pages stay LSCache-hit).
   5. **Ecosystem & Localization:** SEO plugin (recommend **Rank Math SEO** by default, with Yoast SEO as an alternative), WPML secondary languages, WooCommerce pages/blocks, and Export/Import defaults.
 
-Once the frontier is empty, present the full **Field Config & Options Table** (`key`, `label`, `type`, `section`, `post_types`, `ui` [bindings/sidebar/metabox/options], `default`, `help`, `wpml_action`) and wait for explicit approval before writing code.
+Once the frontier is empty, present:
+1. The full **Field Config & Options Table** (`key`, `label`, `type`, `section`, `post_types`, `ui` [bindings/sidebar/metabox/options], `default`, `help`, `wpml_action`)
+2. The **Project Phase Plan** below (tailored to the approved scope)
 
-Work **step by step** using `git`: after each step, run `php -l` on PHP files and `node --check` on JS files, show a summary/diff, and wait for confirmation.
+Wait for explicit approval before writing any code. Execute **one phase at a time** using `git`: after each phase, run `php -l` on PHP files and `node --check` on JS files, show a short summary/diff, commit, and wait for user approval before starting the next phase.
+
+### Project Phase Plan (Default 8 Phases)
+- **Phase 1 — Scaffold & Design System:** `style.css`, `theme.json` (v3, self-hosted fonts, palette, typography, layout), `functions.php`, `inc/setup.php` (supports, textdomain, CPTs, taxonomies, `mytheme/image` Block Binding), `inc/assets.php` (conditional per-page asset loader), `parts/header.html`, `parts/footer.html`, `rtl.css`.
+- **Phase 2 — MCP-Ready Field Engine & Theme Options:** `inc/fields-config.php`, `inc/fields.php` (REST registration, closure sanitizers, `auth_callback`, diff-safe metabox, `mytheme_field()`), `inc/settings.php` (Theme Options + `register_setting`), and optional `assets/js/fields-sidebar.js`.
+- **Phase 3 — Templates, Patterns & Metafield-Built Pages:** `templates/*.html` (or Hybrid PHP templates) and `patterns/*.php` using Block Bindings (`core/post-meta`, `mytheme/image`) and escaped dynamic sections for repeaters/conditionals, referencing `uploads/` Attachment IDs.
+- **Phase 4 — SEO, WPML & Custom Plugins Integration:** `inc/seo.php` (Rank Math default / Yoast breadcrumbs & clean hand-off), `wpml-config.xml` (fields, CPTs, taxonomies, admin-texts), `inc/integrations.php` (Custom Search & Custom Login plugins with guards & fallbacks).
+- **Phase 5 — WooCommerce Support:** `inc/woocommerce.php` (gallery supports, hooks, AJAX cart fragments, product REST metafields), WooCommerce templates (`archive-product.html`, `single-product.html`, Cart/Checkout Blocks compatibility), and conditional WC asset isolation.
+- **Phase 6 — Speed, LiteSpeed & Export/Import:** LiteSpeed Cache auto-purge hooks on REST/meta updates, `data-no-lazy="1"` / `fetchpriority="high"` on LCP hero, and `inc/import-export.php` (portable JSON Export/Import with automatic `uploads/` media remapping).
+- **Phase 7 — Tooling, CI & Documentation:** `phpcs.xml.dist`, `phpstan.neon`, `.github/workflows/ci.yml`, `docs/blueprint.json`, and `docs/fields.md` (with `curl` verification commands).
+- **Phase 8 — Full Verification & Sign-Off:** Run `php -l`, `phpcs`, `phpstan`, `node --check`, WordPress Playground (`@wp-playground/cli`), all 5 Security Tests, Theme Check, WooCommerce flow & asset isolation, and Responsive tests (Mobile `375×812`, Tablet `768×1024`, Desktop `1280×800`/`1440×900`, LTR & RTL).
 
 ---
 
