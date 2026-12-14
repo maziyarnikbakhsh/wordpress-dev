@@ -301,7 +301,31 @@ Test the theme locally in an isolated WordPress instance before touching any sta
 
 ---
 
-## 12. Final Verification Checklist
+## 12. WordPress, WooCommerce & Responsive Web Standards Tests
+
+### A. Official WordPress Standards Tests
+- **Theme Check & WPCS:** Verify `style.css` headers, `text-domain` consistency, no deprecated WordPress functions, `wp_body_open()`, `language_attributes()`, `add_theme_support` declarations, and clean `phpcs` (`WordPress-Core`, `WordPress-Extra`, `WordPress.Security`) + `phpstan`.
+- **Theme Check Plugin:** Run the official **Theme Check** plugin in WordPress Playground or staging with zero errors/required warnings.
+
+### B. Official WooCommerce Standards Tests
+- **Template Status:** In **WooCommerce → Status → Templates**, confirm zero outdated overrides (prefer hooks over copying files into `woocommerce/`).
+- **Asset Isolation Check:** Confirm WooCommerce CSS/JS handles are **not** loaded on non-WooCommerce pages (e.g., Contact Us, About, Blog).
+- **Full E-Commerce Flow:** Test Shop archive, Category filters, Single Product gallery (zoom/lightbox/slider), variable product selection, Add to Cart + AJAX mini-cart fragments, Cart, Checkout (classic & Blocks), My Account, and Order Received.
+
+### C. Responsive Web Design Tests (Mobile, Tablet, Desktop & RTL)
+Test all key pages (Home, Landing, Blog, Contact, Shop, Single Product, Cart, Checkout) in Playground/browser across three viewport tiers (in both LTR and RTL if multilingual):
+- **Mobile (`375×812` & `360×800`):**
+  - Zero horizontal overflow (`document.documentElement.scrollWidth <= window.innerWidth`).
+  - Tap/touch targets ≥ `44×44px`, base body font ≥ `16px`, mobile navigation menu opens/closes smoothly with touch and keyboard (`Esc` / `Tab`).
+- **Tablet (`768×1024` & `1024×768`):**
+  - Multi-column grids (`wp:columns`, WooCommerce product grids) wrap cleanly without cramped cards or clipped text.
+- **Desktop (`1280×800` & `1440×900`):**
+  - `contentSize` (`800px`) and `wideSize` (`1280px`) / `alignfull` bands align cleanly with balanced visual rhythm.
+- **Web Standards & Core Web Vitals:** Valid semantic HTML5 landmarks, single `<h1>` per page, `srcset`/`sizes` on `uploads/` images, ≥ `4.5:1` contrast, zero console/network errors, and Lighthouse checks (Performance, Accessibility, Best Practices, SEO).
+
+---
+
+## 13. Final Verification Checklist
 
 - [ ] `php -l`, `phpcs` (`WordPress-Extra` + `WordPress.Security`), `phpstan`, and `node --check` pass with 0 errors.
 - [ ] `WP_DEBUG` and `WP_DEBUG_LOG` produce zero notices/warnings/deprecations in WordPress Playground (`docs/blueprint.json`).
@@ -311,7 +335,8 @@ Test the theme locally in an isolated WordPress instance before touching any sta
 - [ ] REST `OPTIONS /wp/v2/pages` (and CPTs/`product`) exposes all fields with types and descriptions, and `POST` updates render on the live page.
 - [ ] `wpml-config.xml` covers all custom fields, CPTs, taxonomies, and site-wide options.
 - [ ] Rank Math / Yoast owns `<title>` and meta tags without duplication.
-- [ ] WooCommerce Shop, Product, Cart, Checkout, and My Account pages render cleanly.
+- [ ] WooCommerce Shop, Product, Cart, Checkout, and My Account pages render cleanly, with zero outdated template overrides and WooCommerce assets excluded from non-WC pages.
+- [ ] Official WordPress Theme Check passes, and responsive tests across **Mobile (`375×812`)**, **Tablet (`768×1024`)**, and **Desktop (`1280×800` / `1440×900`)** pass with zero horizontal overflow and ≥ `44×44px` touch targets.
 - [ ] Theme Export/Import (`inc/import-export.php`) exports pages, metafields, settings, and remaps `uploads/` media IDs cleanly on a fresh WordPress install.
 - [ ] `docs/fields.md` documents every key, type, REST schema, and `curl` verification commands.
 
