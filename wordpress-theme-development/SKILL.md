@@ -38,17 +38,29 @@ Build production-grade, **Elementor-free** WordPress themes (Block Themes / FSE 
 
 ---
 
-## 2. Interactive Discovery (Before Writing Code)
+## 2. Grill-Me Design-Tree Discovery (Before Writing Code)
 
-Before creating files, ask the user (in **one** concise message):
-1. **Theme identity:** Name, text-domain/slug, and unique lowercase prefix (2–10 chars, e.g., `mytheme`).
-2. **Architecture:** **Block Theme (FSE)** (`templates/*.html` + `theme.json` + Block Bindings/dynamic blocks — recommended for Gutenberg) or **Hybrid** (PHP templates + `theme.json`).
-3. **Post types & templates:** Standard (`page`, `post`) + needed CPTs/taxonomies and page templates (front-page, landing, services, about, contact, archive, etc.).
-4. **Sections & metafields:** Fields per template/section (with placeholder defaults so new pages look complete).
-5. **Site-wide settings:** Phone, email, address, social links, copyright/footer text.
-6. **Integrations:** SEO plugin (Rank Math / Yoast), WPML languages & RTL requirement, and WooCommerce pages/features needed.
+Before creating any file, interview the user relentlessly using the **Grill-Me** design-tree method in **rounds**. Never guess or silently assume an open branch:
 
-Present the full **Field Config Table** (`key`, `label`, `type`, `section`, `post_types`, `ui` [bindings/sidebar/metabox], `default`, `help`, `wpml_action`) and wait for user approval before coding.
+- Work the design tree in rounds: ask the entire **current frontier** (all questions whose prerequisites are already settled) in one message, wait for answers, then recompute the frontier for the next round.
+- Format every question with multiple choices and a clear recommended default so `"yes"` accepts your recommendation:
+  ```text
+  ❓ **Q1** - **<Decision Title>**: <Question & multiple-choice options>
+
+  ➡️ <Recommended answer>
+
+  ---
+  ```
+- **Decision Tree Branches to Cover:**
+  1. **Theme Identity & Architecture:** Name, text-domain/slug, prefix (2–10 lowercase chars), Block Theme (FSE + `theme.json` v3 + Block Bindings) vs Hybrid (PHP + `theme.json`).
+  2. **Templates, CPTs & Metafields:** Required pages/templates (front-page, landing, services, about, contact, archive, etc.), CPTs/taxonomies, and each section's metafields + defaults.
+  3. **Theme Options & Settings (`inc/settings.php`):** Which site-wide options belong in **Theme Options** (`register_setting` + `show_in_rest => true` + Admin Options Page under Appearance), e.g., header/footer variants, contact info, social links, announcement bar, WooCommerce display toggles, and typography/color presets in `theme.json`.
+  4. **Custom In-House Plugins (`inc/integrations.php`):**
+     - **Custom Search Plugin:** How it mounts (shortcode, Gutenberg block, REST endpoint, or template hook), whether it replaces header search and WooCommerce product search, and whether it uses AJAX live results (must stay LiteSpeed Cache & `defer`-JS compatible).
+     - **Custom Login Plugin:** How it renders (modal, dedicated login/register page template, or shortcode/block), header account/login button behavior, WooCommerce My Account integration/redirect, and logged-in state handling (AJAX/ESI so public pages stay LSCache-hit).
+  5. **Ecosystem & Localization:** SEO plugin (Rank Math vs Yoast), WPML languages & RTL (`rtl.css`), WooCommerce pages/blocks, and Export/Import defaults.
+
+Once the frontier is empty, present the full **Field Config & Options Table** (`key`, `label`, `type`, `section`, `post_types`, `ui` [bindings/sidebar/metabox/options], `default`, `help`, `wpml_action`) and wait for explicit approval before writing code.
 
 Work **step by step** using `git`: after each step, run `php -l` on PHP files and `node --check` on JS files, show a summary/diff, and wait for confirmation.
 
@@ -88,6 +100,7 @@ mytheme/
     settings.php            Site-wide settings (register_setting + Settings API page)
     seo.php                 Rank Math & Yoast breadcrumb/compatibility helpers
     woocommerce.php         Conditional WooCommerce supports, hooks, fragments, product meta
+    integrations.php        Safe hooks/wrappers for custom Search & Login plugins (guarded with function_exists/shortcode_exists)
     import-export.php       Portable JSON export/import for pages, metafields, settings & uploads/ media remapping
   phpcs.xml.dist            WPCS + WordPress.Security ruleset (prefix & text-domain enforced)
   phpstan.neon              Static analysis with szepeviktor/phpstan-wordpress
@@ -187,6 +200,12 @@ Load `inc/woocommerce.php` only when `class_exists( 'WooCommerce' )`:
    - Support Shop/Product Archives (`archive-product.html`), Single Product (`single-product.html`), Product Categories/Tags, Cart, Checkout (compatible with **WooCommerce Cart & Checkout Blocks**), and My Account.
    - Prefer WooCommerce hooks and `woocommerce_add_to_cart_fragments` (properly escaped) over overriding core PHP templates in `woocommerce/`.
 3. **MCP-Ready Product Meta:** Register custom product fields on `'product'` with `show_in_rest => true`, `'custom-fields'` support, `auth_callback`, and add them to `wpml-config.xml` (WooCommerce Multilingual compatible).
+
+### Custom In-House Plugins (`inc/integrations.php`)
+Integrate the user's **Custom Search** and **Custom Login** plugins cleanly without hard-coupling:
+- Always guard calls with `function_exists()`, `class_exists()`, or `shortcode_exists()` and provide clean WordPress fallback markup (`get_search_form()`, `wp_login_url()`) if a plugin is temporarily deactivated.
+- Expose dedicated header/template slots (`do_action( 'mytheme_header_search' )`, `do_action( 'mytheme_header_account' )`) and/or block pattern placeholders so either plugin can attach via hook, shortcode, or block.
+- Keep logged-in/login-modal state and live search AJAX-driven or ESI-safe so LiteSpeed Cache continues serving `hit` on public pages.
 
 ---
 
