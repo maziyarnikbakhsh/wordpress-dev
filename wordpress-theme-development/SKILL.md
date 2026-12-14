@@ -56,8 +56,8 @@ Before creating any file, interview the user relentlessly using the **Grill-Me**
   2. **Templates, CPTs & Metafields:** Required pages/templates (front-page, landing, services, about, contact, archive, etc.), CPTs/taxonomies, and each section's metafields + defaults.
   3. **Theme Options & Settings (`inc/settings.php`):** Which site-wide options belong in **Theme Options** (`register_setting` + `show_in_rest => true` + Admin Options Page under Appearance), e.g., header/footer variants, contact info, social links, announcement bar, WooCommerce display toggles, and typography/color presets in `theme.json`.
   4. **Custom In-House Plugins (`inc/integrations.php`):**
-     - **Custom Search Plugin:** How it mounts (shortcode, Gutenberg block, REST endpoint, or template hook), whether it replaces header search and WooCommerce product search, and whether it uses AJAX live results (must stay LiteSpeed Cache & `defer`-JS compatible).
-     - **Custom Login Plugin:** How it renders (modal, dedicated login/register page template, or shortcode/block), header account/login button behavior, WooCommerce My Account integration/redirect, and logged-in state handling (AJAX/ESI so public pages stay LSCache-hit).
+     - **Smart Search (`smart-search` / `SSR_Plugin`):** Choose between `[ssr_search]` (inline bar) vs `[ssr_search_modal]` (modal trigger) in the header, WooCommerce product search integration, and `SSR_Integrations` adapter compatibility.
+     - **Smart Login FA (`smart-login-fa` / `SML_Loader`):** Choose between `[smart_login_button]` in the header and `[smart_login_form]` on a dedicated login/register page template, WooCommerce My Account integration, and LiteSpeed Cache-safe state.
   5. **Ecosystem & Localization:** SEO plugin (recommend **Rank Math SEO** by default, with Yoast SEO as an alternative), WPML secondary languages, WooCommerce pages/blocks, and Export/Import defaults.
 
 Once the frontier is empty, present:
@@ -214,9 +214,13 @@ Load `inc/woocommerce.php` only when `class_exists( 'WooCommerce' )`:
 3. **MCP-Ready Product Meta:** Register custom product fields on `'product'` with `show_in_rest => true`, `'custom-fields'` support, `auth_callback`, and add them to `wpml-config.xml` (WooCommerce Multilingual compatible).
 
 ### Custom In-House Plugins (`inc/integrations.php`)
-Integrate the user's **Custom Search** and **Custom Login** plugins cleanly without hard-coupling:
-- Always guard calls with `function_exists()`, `class_exists()`, or `shortcode_exists()` and provide clean WordPress fallback markup (`get_search_form()`, `wp_login_url()`) if a plugin is temporarily deactivated.
-- Expose dedicated header/template slots (`do_action( 'mytheme_header_search' )`, `do_action( 'mytheme_header_account' )`) and/or block pattern placeholders so either plugin can attach via hook, shortcode, or block.
+Integrate the user's **Smart Search** (`maziyarnikbakhsh/smart-search`) and **Smart Login FA** (`maziyarnikbakhsh/smart-login-fa`) plugins cleanly without hard-coupling:
+- **Smart Search (`SSR_Plugin` / `SSR_Integrations`):**
+  - Check `shortcode_exists( 'ssr_search' )` / `shortcode_exists( 'ssr_search_modal' )` (or `class_exists( 'SSR_Plugin' )`) before rendering; fall back to `get_search_form()` if deactivated.
+  - Provide clean theme wrapper hooks/adapter support if registering with `SSR_Integrations`.
+- **Smart Login FA (`SML_Loader`):**
+  - Check `shortcode_exists( 'smart_login_button' )` for the header account/login slot and `shortcode_exists( 'smart_login_form' )` for dedicated auth page templates; fall back to `wp_login_url()` if deactivated.
+- Expose dedicated header/template slots (`do_action( 'mytheme_header_search' )`, `do_action( 'mytheme_header_account' )`) and/or block pattern placeholders.
 - Keep logged-in/login-modal state and live search AJAX-driven or ESI-safe so LiteSpeed Cache continues serving `hit` on public pages.
 
 ---
