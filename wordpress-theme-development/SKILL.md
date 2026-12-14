@@ -52,13 +52,13 @@ Before creating any file, interview the user relentlessly using the **Grill-Me**
   ---
   ```
 - **Decision Tree Branches to Cover:**
-  1. **Theme Identity & Architecture:** Name, text-domain/slug, prefix (2–10 lowercase chars), Block Theme (FSE + `theme.json` v3 + Block Bindings) vs Hybrid (PHP + `theme.json`).
+  1. **Theme Identity, Primary Language & Architecture (Ask in Round 1):** Primary language of the site (e.g., Persian/RTL vs English/LTR, plus whether WPML multilingual is needed), theme name, text-domain/slug, prefix (2–10 lowercase chars), and Block Theme (FSE + `theme.json` v3 + Block Bindings) vs Hybrid (PHP + `theme.json`).
   2. **Templates, CPTs & Metafields:** Required pages/templates (front-page, landing, services, about, contact, archive, etc.), CPTs/taxonomies, and each section's metafields + defaults.
   3. **Theme Options & Settings (`inc/settings.php`):** Which site-wide options belong in **Theme Options** (`register_setting` + `show_in_rest => true` + Admin Options Page under Appearance), e.g., header/footer variants, contact info, social links, announcement bar, WooCommerce display toggles, and typography/color presets in `theme.json`.
   4. **Custom In-House Plugins (`inc/integrations.php`):**
      - **Custom Search Plugin:** How it mounts (shortcode, Gutenberg block, REST endpoint, or template hook), whether it replaces header search and WooCommerce product search, and whether it uses AJAX live results (must stay LiteSpeed Cache & `defer`-JS compatible).
      - **Custom Login Plugin:** How it renders (modal, dedicated login/register page template, or shortcode/block), header account/login button behavior, WooCommerce My Account integration/redirect, and logged-in state handling (AJAX/ESI so public pages stay LSCache-hit).
-  5. **Ecosystem & Localization:** SEO plugin (Rank Math vs Yoast), WPML languages & RTL (`rtl.css`), WooCommerce pages/blocks, and Export/Import defaults.
+  5. **Ecosystem & Localization:** SEO plugin (recommend **Rank Math SEO** by default, with Yoast SEO as an alternative), WPML secondary languages, WooCommerce pages/blocks, and Export/Import defaults.
 
 Once the frontier is empty, present the full **Field Config & Options Table** (`key`, `label`, `type`, `section`, `post_types`, `ui` [bindings/sidebar/metabox/options], `default`, `help`, `wpml_action`) and wait for explicit approval before writing code.
 
