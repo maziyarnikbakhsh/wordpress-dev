@@ -19,6 +19,8 @@ smart-orders/
 └─ tests/                not in the release zip
 ```
 
+`scripts/scaffold_plugin.mjs` creates this layout, with tests, translations and the check configuration.
+
 ## Rules
 
 - **Namespace and prefix on everything global:** options, meta keys, transients, hooks, cron hooks, tables, REST namespace, AJAX actions, script handles, CSS classes, JS globals, shortcodes, nonce actions. Namespaces protect only PHP names.

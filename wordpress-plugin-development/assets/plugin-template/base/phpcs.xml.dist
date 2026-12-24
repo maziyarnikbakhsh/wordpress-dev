@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<ruleset name="__NAME__">
+	<file>.</file>
+	<exclude-pattern>/(vendor|node_modules|release|lib)/*</exclude-pattern>
+	<arg name="extensions" value="php"/>
+	<arg name="parallel" value="8"/>
+	<config name="minimum_wp_version" value="__WP__"/>
+	<config name="testVersion" value="__PHP__-"/>
+
+	<rule ref="WordPress">
+		<!-- PSR-4 file names. -->
+		<exclude name="WordPress.Files.FileName"/>
+	</rule>
+	<rule ref="PHPCompatibilityWP"/>
+	<rule ref="WordPress.WP.I18n">
+		<properties><property name="text_domain" type="array"><element value="__SLUG__"/></property></properties>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties><property name="prefixes" type="array"><element value="__PREFIX__"/><element value="__NS__"/></property></properties>
+		<!-- Test variables, not plugin globals. -->
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+</ruleset>

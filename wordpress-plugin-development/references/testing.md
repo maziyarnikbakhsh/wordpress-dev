@@ -4,6 +4,34 @@ Report every check as **pass**, **fail** or **not run**, with the reason. A chec
 
 Use the project's own commands first (`composer.json`, `package.json`, `tools/`, CI file). Do not install tools without asking: they take several hundred MB and a lot of data. If a tool is missing, do the rest, review by hand, and report "not run".
 
+## The script
+
+```bash
+node scripts/check_plugin.mjs <plugin> --static   # code only, under a minute
+node scripts/check_plugin.mjs <plugin>            # plus throwaway WordPress sites, several minutes: run it in the background
+node scripts/check_plugin.mjs <plugin> --min      # plus the lowest WordPress, PHP and WooCommerce versions
+node scripts/check_plugin.mjs <plugin> --only phpcs,hpos
+```
+
+| Name in the report | Checks |
+| --- | --- |
+| `syntax`, `phpcs`, `phpstan` | the code, with the plugin's own configuration if it has one |
+| `files` | same version everywhere, headers, uninstall, direct access, files that must not ship |
+| `translation` | every text translated in every shipped language |
+| `order-code` | orders handled as posts, missing HPOS declaration |
+| `wordpress` or `hpos` | activation, tests, uninstall with and without "delete all data" |
+| `posts-orders`, `without-woo` | old order storage; no fatal error when WooCommerce is gone |
+| `wpml-hooks` | a stand-in for WPML's documented hooks: **not** a test with WPML |
+| `polylang` | the real, free Polylang with English and Persian |
+| `plugin-check` | the official Plugin Check, on the files that would ship |
+| `lowest` | with `--min` |
+
+The sites run `tests/*.php` of the plugin, where `check( 'what must be true', $condition )` records a result. `tests/multilingual.php` runs on the sites with two languages, `tests/uninstall.php` turns on "delete all data". Add a test for every rule, permission and fixed bug.
+
+The tools are installed once per machine with `node scripts/setup_tools.mjs --home <folder>` (several hundred MB; ask first, and choose a drive with space). All caches and temporary files stay in that folder. `--status` shows what is there.
+
+## All checks
+
 | Check | Required | How |
 | --- | --- | --- |
 | PHP syntax | always | `php -l` for every file, with the lowest supported version if available |

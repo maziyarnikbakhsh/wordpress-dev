@@ -1,0 +1,9 @@
+*.zip
+/release/
+/vendor/
+/node_modules/
+*.log
+*.pem
+*.key
+.DS_Store
+.env*

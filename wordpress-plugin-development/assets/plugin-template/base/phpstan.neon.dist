@@ -1,0 +1,11 @@
+parameters:
+	level: 6
+	paths:
+		- .
+	excludePaths:
+		- vendor (?)
+		- node_modules (?)
+		- release (?)
+		- lib (?)
+		- tests (?)
+	treatPhpDocTypesAsCertain: false

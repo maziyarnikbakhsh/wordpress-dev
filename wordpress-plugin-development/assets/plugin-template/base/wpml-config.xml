@@ -1,0 +1,8 @@
+<wpml-config>
+	<!-- Texts the owner types in the settings. Read by WPML and Polylang. Never list keys, IDs or switches here. -->
+	<admin-texts>
+		<key name="__PREFIX___settings">
+			<key name="message" />
+		</key>
+	</admin-texts>
+</wpml-config>
