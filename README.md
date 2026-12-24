@@ -15,7 +15,16 @@ A curated collection of AI agent skills for building secure, high-performance, E
   - Media Library (`wp-content/uploads/`) enforcement
   - Portable Theme & Page JSON Export/Import with automatic `uploads/` media remapping
   - WordPress Playground testing (`@wp-playground/cli` & `blueprint.json`)
-- `wordpress-plugin-development/` *(planned)*
+- [`wordpress-plugin-development/`](./wordpress-plugin-development/SKILL.md) — **WordPress Plugin Development** (skill name `wp-plugin-development`):
+  - New plugins, small changes, upgrades of old plugins and reviews, with a short round of questions before a new plugin
+  - Security, personal data, activation, upgrade and uninstall
+  - WPML & Polylang multilingual, Persian translation & RTL
+  - WooCommerce: HPOS, block and shortcode checkout, payment, shipping, emails, multi-currency
+  - Admin UI kits (Smart Nik and neutral), light/dark, LTR/RTL
+  - Testing report (pass / fail / not run), GitHub versioning, installable release zips & SmartWP updates
+  - Based on [WordPress/agent-skills](https://github.com/WordPress/agent-skills), GPL-2.0-or-later (see its `LICENSE`)
+
+The two skills are separate: each folder works on its own, and theme work never goes into the plugin skill or the other way round.
 
 ## Installation
 
