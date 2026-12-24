@@ -1,6 +1,6 @@
 ---
 name: wp-plugin-development
-description: "Use when building, changing, upgrading or reviewing a WordPress plugin: architecture and hooks, activation/upgrade/uninstall, settings and admin UI (Smart Nik UI kit or neutral kit, RTL + LTR, light/dark), security (capabilities, nonces, validation, escaping, SQL, uploads, webhooks), data and cron, personal data, translation and Persian, multilingual sites with WPML or Polylang, WooCommerce extensions (HPOS, block and shortcode checkout, payment, shipping, emails, multi-currency), testing, GitHub versioning, installable release zips and SmartWP updates. Not for themes: use wordpress-mcp-theme-architect, wordpress-custom-theme or wp-block-themes."
+description: "Use when building a WordPress plugin from scratch, rewriting an existing one, assessing the code quality and security of a plugin (audit, review), or changing and upgrading one: architecture and hooks, activation/upgrade/uninstall, settings and admin UI (Smart Nik UI kit or neutral kit, RTL + LTR, light/dark), security (capabilities, nonces, validation, escaping, SQL, uploads, webhooks), data and cron, personal data, translation and Persian, multilingual sites with WPML or Polylang, WooCommerce extensions (HPOS, block and shortcode checkout, payment, shipping, emails, multi-currency), testing, GitHub versioning, installable release zips and SmartWP updates. Not for themes: use wordpress-mcp-theme-architect, wordpress-custom-theme or wp-block-themes."
 compatibility: "Targets WordPress 7.0+ (PHP 7.4.0+); new plugins default to WordPress 6.5+ and PHP 8.1+ as their lowest versions. Filesystem-based agent with bash + node. Some workflows require WP-CLI."
 ---
 
@@ -28,16 +28,24 @@ Script paths here and in the references are relative to this skill's folder: run
 - `node scripts/detect_plugins.mjs`
 - If the `wp-project-triage` skill is installed, its `detect_wp_project.mjs` as well.
 
-### 2) Choose the path
+### 2) Choose the mode
+
+| Mode | The user wants | Guide | Changes code? |
+| --- | --- | --- | --- |
+| **1. New** | a plugin from scratch ("بساز", "از صفر") | `references/mode-new.md` | after the plan is approved |
+| **2. Rewrite** | an existing plugin built again, same data ("بازنویسی") | `references/mode-rewrite.md` | after the inventory and decision table are approved |
+| **3. Audit** | an opinion on quality and security ("بررسی", "ارزیابی", "امن است؟") | `references/mode-audit.md` | never |
+
+Say in one line which mode you are in. If the request fits more than one, ask one question with these three as the choices. "Check it and fix it" is mode 3 first, then the fixes the user picks.
+
+Smaller work needs no mode:
 
 | Task | Path |
 | --- | --- |
-| New plugin or large feature | questions in `references/intake.md`, short plan, wait for the go, then build |
 | Small change or bug fix | no questions; find the cause, change as little as possible, test that behaviour |
-| Old plugin to improve | `references/upgrade-old-plugin.md`: inventory and report first, then steps |
-| Start the files of a new plugin | `node scripts/scaffold_plugin.mjs <parent folder> --name "Smart Orders" --with woocommerce,rest,table,privacy` (options at the top of the script), then replace its example setting, route and table |
+| Large new function in an existing plugin | questions from `references/intake.md`, short plan, wait for the go |
+| Old plugin to improve in steps | `references/upgrade-old-plugin.md` |
 | Only a new look for old admin screens | `references/ui-upgrade.md` |
-| Review only | report with file, line and effect; change nothing |
 
 ### 3) Read what the task touches
 
@@ -86,7 +94,7 @@ Related skills: `wp-rest-api`, `wp-block-development`, `wp-performance`, `wp-php
 
 Run `node scripts/check_plugin.mjs <plugin>`: `--static` after each change (seconds), without it before saying "done" (some minutes, throwaway WordPress sites), with `--min` before a release. It covers the machine's part of `references/testing.md`; do the lines it prints as NOT RUN by hand. Report each check as **pass**, **fail** or **not run**. Never call a plugin ready while a required check failed or did not run; name what is missing instead. A release also needs the zip of `scripts/build_zip.mjs` (`references/release.md`). Compatibility with HPOS, the block checkout or WPML is claimed only after a test with it.
 
-After a UI upgrade, `admin_ui_inventory.mjs --compare` also reports nothing missing without an explanation.
+After a rewrite, `inventory_plugin.mjs --compare` shows nothing missing that was not agreed. After a UI upgrade, `admin_ui_inventory.mjs --compare` also reports nothing missing without an explanation.
 
 ## Failure modes / debugging
 

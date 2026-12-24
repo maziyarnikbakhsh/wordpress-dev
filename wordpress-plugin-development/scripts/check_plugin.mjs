@@ -7,6 +7,7 @@
  *   node check_plugin.mjs <plugin-dir> --static    only the code checks, a few seconds
  *   --min           also run on the lowest WordPress, PHP and WooCommerce versions in the headers
  *   --only a,b      only these checks (names as in the report, e.g. --only phpcs,hpos)
+ *   --all           print every finding, not only the first ones of each check
  *   --json <file>   also write the full report there
  *
  * Every line is PASS, FAIL or NOT RUN. Exit code 0 only when nothing failed; NOT RUN lines are still open work.

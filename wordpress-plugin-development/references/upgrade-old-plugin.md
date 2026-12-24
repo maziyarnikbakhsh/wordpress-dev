@@ -1,6 +1,6 @@
 # Improving an existing plugin
 
-Report first, then change in small steps. No full rewrite unless the user asks for it after seeing the report. Only the admin design: `ui-upgrade.md`.
+Report first, then change in small steps. No full rewrite unless the user asks for it after seeing the report (`mode-rewrite.md`); a full assessment is `mode-audit.md`. Only the admin design: `ui-upgrade.md`.
 
 ## 1. Inventory
 
@@ -13,9 +13,11 @@ Write down what other code and the site's data rely on:
 - cron events, capabilities, roles
 - admin page slugs and field names
 
+`node scripts/inventory_plugin.mjs <plugin> --out before.json` lists most of them, and `--compare before.json` shows later what is gone.
+
 These names stay. Changing one needs a migration, or an alias that keeps the old name working.
 
-`node scripts/check_plugin.mjs <plugin>` gives the first findings and changes nothing. An old plugin without its own configuration is measured against the full WordPress standard: sort out what matters and do not report every formatting line.
+`node scripts/check_plugin.mjs <plugin>` gives the first findings and changes nothing. Without a configuration of its own, security, database, WordPress and compatibility findings are listed apart from pure style.
 
 ## 2. Report
 
