@@ -9,7 +9,7 @@ import { versionProblems } from './versions.mjs';
 const pass = (detail = '') => ({ status: 'PASS', detail });
 const fail = (detail) => ({ status: 'FAIL', detail });
 const notRun = (detail) => ({ status: 'NOT RUN', detail });
-const first = (list, n = 12) => list.slice(0, n).join('\n') + (list.length > n ? `\n… and ${list.length - n} more` : '');
+const first = (list, n = process.argv.includes('--all') ? Infinity : 12) => list.slice(0, n).join('\n') + (list.length > n ? `\n… and ${list.length - n} more` : '');
 const posix = (path) => path.split('\\').join('/');
 
 export function staticChecks({ dir, plugin, home, files, phpFiles, code, work, env, woocommerce }) {
@@ -50,9 +50,18 @@ export function staticChecks({ dir, plugin, home, files, phpFiles, code, work, e
 				const { out } = await php([tool(bin), ...own, '--report=json', '-q', '--no-cache', dir]);
 				const report = json(out);
 				if (!report) return notRun(`no answer from PHPCS: ${out.trim().slice(0, 300)}`);
+				// An old plugin measured against the full standard: thousands of style lines would hide the few that matter.
+				const groups = { security: /^WordPress\.Security|Squiz\.PHP\.Eval|\.BacktickOperator/, database: /^WordPress\.DB/, compatibility: /^PHPCompatibility/, WordPress: /^(WordPress\.(WP|PHP\.(NoSilenced|DontExtract|Development|Discouraged))|Internal)/ };
+				const group = (m) => Object.keys(groups).find((g) => groups[g].test(m.source)) || 'style';
+				if (!ruleset) {
+					const messages = Object.entries(report.files).flatMap(([file, r]) => r.messages.map((m) => ({ ...m, file: posix(file).split(`${plugin.slug}/`).pop(), group: group(m) })));
+					const count = [...Object.keys(groups), 'style'].map((g) => `${g} ${messages.filter((m) => m.group === g).length}`).join(', ');
+					const matter = [...new Set(Object.keys(groups).flatMap((g) => messages.filter((m) => m.group === g).map((m) => `[${g}] ${m.file}:${m.line} ${m.message} (${m.source})`)))];
+					return matter.length ? fail(`${count}; no ruleset of the plugin. Read each place, many are false alarms\n${first(matter)}`) : pass(`${count}; no ruleset of the plugin`);
+				}
 				const errors = Object.entries(report.files).flatMap(([file, r]) => r.messages.filter((m) => m.type === 'ERROR')
 					.map((m) => `${posix(file).split(`${plugin.slug}/`).pop()}:${m.line} ${m.message} (${m.source})`));
-				const summary = `${report.totals.errors} errors, ${report.totals.warnings} warnings${ruleset ? '' : ', without a ruleset of the plugin'}`;
+				const summary = `${report.totals.errors} errors, ${report.totals.warnings} warnings`;
 				return errors.length ? fail(`${summary}\n${first(errors)}`) : pass(summary);
 			},
 		},
