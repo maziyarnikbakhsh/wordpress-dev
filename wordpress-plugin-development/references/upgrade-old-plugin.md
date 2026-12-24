@@ -15,6 +15,8 @@ Write down what other code and the site's data rely on:
 
 These names stay. Changing one needs a migration, or an alias that keeps the old name working.
 
+`node scripts/check_plugin.mjs <plugin>` gives the first findings and changes nothing. An old plugin without its own configuration is measured against the full WordPress standard: sort out what matters and do not report every formatting line.
+
 ## 2. Report
 
 Findings in this order, each with file, line, effect and size of the fix:

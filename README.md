@@ -21,6 +21,7 @@ A curated collection of AI agent skills for building secure, high-performance, E
   - WPML & Polylang multilingual, Persian translation & RTL
   - WooCommerce: HPOS, block and shortcode checkout, payment, shipping, emails, multi-currency
   - Admin UI kits (Smart Nik and neutral), light/dark, LTR/RTL
+  - Scripts: plugin scaffold, full check in throwaway WordPress sites, translation files, release zip
   - Testing report (pass / fail / not run), GitHub versioning, installable release zips & SmartWP updates
   - Based on [WordPress/agent-skills](https://github.com/WordPress/agent-skills), GPL-2.0-or-later (see its `LICENSE`)
 

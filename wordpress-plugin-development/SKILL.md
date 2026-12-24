@@ -35,6 +35,7 @@ Script paths here and in the references are relative to this skill's folder: run
 | New plugin or large feature | questions in `references/intake.md`, short plan, wait for the go, then build |
 | Small change or bug fix | no questions; find the cause, change as little as possible, test that behaviour |
 | Old plugin to improve | `references/upgrade-old-plugin.md`: inventory and report first, then steps |
+| Start the files of a new plugin | `node scripts/scaffold_plugin.mjs <parent folder> --name "Smart Orders" --with woocommerce,rest,table,privacy` (options at the top of the script), then replace its example setting, route and table |
 | Only a new look for old admin screens | `references/ui-upgrade.md` |
 | Review only | report with file, line and effect; change nothing |
 
@@ -83,7 +84,7 @@ Related skills: `wp-rest-api`, `wp-block-development`, `wp-performance`, `wp-php
 
 ## Verification
 
-Work through `references/testing.md` and report each check as **pass**, **fail** or **not run**. Never call a plugin ready while a required check failed or did not run; name what is missing instead. A release also needs the checked zip from `references/release.md`. Compatibility with HPOS, the block checkout or WPML is claimed only after a test with it.
+Run `node scripts/check_plugin.mjs <plugin>`: `--static` after each change (seconds), without it before saying "done" (some minutes, throwaway WordPress sites), with `--min` before a release. It covers the machine's part of `references/testing.md`; do the lines it prints as NOT RUN by hand. Report each check as **pass**, **fail** or **not run**. Never call a plugin ready while a required check failed or did not run; name what is missing instead. A release also needs the zip of `scripts/build_zip.mjs` (`references/release.md`). Compatibility with HPOS, the block checkout or WPML is claimed only after a test with it.
 
 After a UI upgrade, `admin_ui_inventory.mjs --compare` also reports nothing missing without an explanation.
 

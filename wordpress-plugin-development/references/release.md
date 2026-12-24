@@ -51,7 +51,14 @@ What stays out is written once, in `.gitattributes`:
 /tools             export-ignore
 ```
 
-Then, in the plugin's repository, into a `release/` folder that Git ignores through `*.zip`:
+Then build it. The script stops on uncommitted changes, versions that disagree, keys or dumps, and compares the zip with the source:
+
+```bash
+node scripts/build_zip.mjs <plugin>                       # release/<slug>-<version>.zip
+node scripts/build_zip.mjs <plugin> --verify <file.zip>   # is this zip really this source?
+```
+
+The same by hand, in the plugin's repository, into a `release/` folder that Git ignores through `*.zip`:
 
 ```bash
 mkdir -p release
