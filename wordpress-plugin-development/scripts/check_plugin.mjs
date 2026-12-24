@@ -13,7 +13,7 @@
  * Tools: setup_tools.mjs. The first run downloads WordPress and, when needed, WooCommerce, Polylang and Plugin Check.
  */
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
-import { cpus } from 'node:os';
+import { cpus, freemem } from 'node:os';
 import { join, resolve } from 'node:path';
 import { siteChecks } from './lib/site-checks.mjs';
 import { staticChecks } from './lib/static-checks.mjs';
@@ -52,8 +52,8 @@ if (!checks.length) {
 const results = new Array(checks.length);
 const print = ({ name, status, detail }) => console.log(`${status.padEnd(8)} ${name.padEnd(13)} ${(detail || '').replace(/\n/g, `\n${' '.repeat(23)}`)}`);
 const queue = checks.map((check, i) => ({ check, i }));
-// A Playground site takes one core and about 1 GB: stay well below what the machine has.
-let sites = Math.max(1, Math.min(3, Math.floor(cpus().length / 3)));
+// Each site takes a core and a lot of memory. Too many at once make Windows grow its page file on the system drive.
+let sites = Math.max(1, Math.min(3, Math.floor(cpus().length / 3), Math.floor(freemem() / 4e9)));
 await new Promise((done) => {
 	let open = queue.length;
 	const next = () => {
