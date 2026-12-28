@@ -1,372 +1,160 @@
 ---
-name: wordpress-mcp-theme-architect
-description: >-
-  Builds secure, Elementor-free WordPress Block Themes (FSE) and Hybrid Themes
-  driven by MCP-ready REST metafields (Block Bindings, dynamic patterns, and
-  metaboxes), compliant with latest WordPress standards, theme.json v3, Rank
-  Math & Yoast SEO, WPML multilingual (wpml-config.xml), and WooCommerce.
-  Use when scaffolding, developing, or extending a custom WordPress theme.
+name: wordpress-custom-theme
+description: Builds fast, secure, custom WordPress themes without a page builder, either from scratch for a new site or as a rebuild of an existing WordPress site (Elementor, WPBakery, Divi or an old classic theme) without losing URLs, content, SEO, forms or orders. Covers corporate and WooCommerce sites, one or many languages, LTR and RTL, custom-coded secure forms, LiteSpeed Cache and Git versioning, and starts with a short round of grill-me questions. Use this whenever someone wants a custom WordPress theme, a new WordPress site designed, an old or slow site redesigned, a page builder removed, better PageSpeed or Core Web Vitals, or an HTML or Figma design turned into a theme, even if they never say "skill".
 ---
 
-# WordPress MCP-Ready Theme Architect
+# WordPress Custom Theme
 
-Build production-grade, **Elementor-free** WordPress themes (Block Themes / FSE with `theme.json` v3, or Hybrid PHP + `theme.json` themes) where **pages are built with structured metafields** and **every field is MCP-ready** via the WordPress REST API from day one. Incorporates official `wp-block-themes` and `wordpress-block-theming` best practices alongside strict security, SEO (Rank Math & Yoast), WPML, and WooCommerce standards.
+A working method and reference for building a custom theme, for a new site or in place of an old one. It ships no theme: write the code for each project from these rules. Ready-made are the theme settings panel, which is the same in every theme, its PHP engine, and checking scripts (`references/tools.md`).
 
----
+## Pick the mode first
 
-## 1. Core Principles
+Decide from the request and the site; ask only if unclear.
 
-1. **Zero Page Builders (No Elementor):** Use native WordPress Block Themes (`theme.json` v3, `templates/*.html`, `parts/*.html`, `patterns/*.php`, `styles/*.json`) or Hybrid PHP templates.
-2. **Latest WordPress & PHP Standards:** Target WordPress 6.7+ / 6.8+ (and 7.0+ ready) and PHP 8.1+. Follow WordPress Coding Standards (WPCS).
-3. **Metafield-Driven Pages (MCP-Ready):**
-   - **One key per field** (no leading `_`, prefixed with theme slug) stored as post/term/user meta or `register_setting`.
-   - **Registered for REST (`show_in_rest`):** Registered on `init` (priority `20`) with `type` (full JSON schema for `array`/`object` and `enum` for `select`), `sanitize_callback` (wrapped in a closure), `auth_callback`, and `description` for AI/MCP agents.
-   - **Single Source of Truth:** `inc/fields-config.php` drives REST registration, admin UI, diff-safe saving, Block Bindings/template helpers, `wpml-config.xml`, and `docs/fields.md`.
-4. **How Metafields Render in Block-Built Pages:**
-   - **Scalar fields (`text`, `url`, `image`):** Use **Block Bindings API** (`core/post-meta` + custom `mytheme/image` binding source) inside `templates/*.html` and `patterns/*.php` so Gutenberg and the frontend stay in sync and editable (WP 6.7+).
-   - **Repeaters (`array`), `select` layout toggles, and conditional sections:** Use dynamic blocks (`render.php`), PHP-rendered patterns, or Hybrid PHP templates calling `mytheme_field()` with strict escaping.
-5. **Strict Security:**
-   - Every PHP file begins with `defined( 'ABSPATH' ) || exit;`.
-   - Sanitize all inputs (`wp_unslash()` + type-specific sanitizer); escape all outputs late (`esc_html`, `esc_attr`, `esc_url`, `esc_textarea`, `wp_kses_post`). Never raw-echo meta.
-   - Verify nonces (`wp_verify_nonce`) and capabilities (`current_user_can`) on every save and `auth_callback`.
-   - Never use `extract()`, unparameterized SQL (`$wpdb->prepare()` required), or external CDN scripts/styles.
-6. **One Admin UI Per Key:** A field lives in **one** place only: Block-Editor Sidebar (`sidebar => true`), Classic Metabox (`sidebar => false`), OR Block Bindings—never duplicated. Keep core "Custom Fields" panel off.
-7. **SEO Hand-Off:** Never output `<title>`, meta descriptions, Open Graph, or duplicate Schema. Rank Math or Yoast SEO owns SEO metadata.
-8. **Multilingual & RTL Ready:** Full text-domain coverage, `wpml-config.xml` for fields/CPTs/taxonomies/settings, `wpml_object_id` resolution, and RTL support.
-9. **WooCommerce Compliant:** Native WooCommerce supports, hooks, Cart/Checkout Blocks compatibility, and REST-exposed product meta.
-10. **Media Library (`wp-content/uploads/`) Only for Content Images:** Never bundle content/page/hero/product images inside the theme directory (`assets/images/`). All content images MUST live in WordPress Media Library (`wp-content/uploads/`)—uploaded via wp-admin or `POST /wp/v2/media`—and stored in metafields as integer **Attachment IDs**, rendered via `wp_get_attachment_image()` or the `mytheme/image` Block Binding so WordPress serves responsive `srcset`/`sizes` from `uploads/`. Only theme UI icons/SVGs and `screenshot.png` belong in the theme folder.
+| Mode | When | Start with |
+|---|---|---|
+| **1. New site** | no existing content to keep | `references/new-site.md`; skip the audit, the old-content steps and the inactive install |
+| **2. Rebuild** | an existing WordPress site | `references/audit.md`, plus `references/legacy-themes.md` unless it is purely Elementor |
 
----
+Everything else (architecture, forms, security, speed, testing, Git) is the same. The goals about losing nothing and the before/after comparisons apply to mode 2.
 
-## 2. Grill-Me Design-Tree Discovery (Before Writing Code)
+## Goals, in this order
 
-Before creating any file, interview the user relentlessly using the **Grill-Me** design-tree method in **rounds**. Never guess or silently assume an open branch:
+1. **Nothing is lost:** URLs, content, SEO, forms, orders.
+2. **The site is measurably faster:** measure before and after the same way.
+3. **Editing stays simple:** for the owner in wp-admin, and for AI tools through REST and MCP.
 
-- Work the design tree in rounds: ask the entire **current frontier** (all questions whose prerequisites are already settled) in one message, wait for answers, then recompute the frontier for the next round.
-- Format every question with multiple choices and a clear recommended default so `"yes"` accepts your recommendation:
-  ```text
-  ❓ **Q1** - **<Decision Title>**: <Question & multiple-choice options>
+Every visible text is editable in wp-admin: texts on a page through its meta fields, texts of templates through the theme settings panel (`references/theme-settings.md`).
 
-  ➡️ <Recommended answer>
+CSS and JS are never inline, and code shared by pages is kept apart from code for one page (`references/code-structure.md`).
 
-  ---
-  ```
-- **Decision Tree Branches to Cover:**
-  1. **Theme Identity, Primary Language & Architecture (Ask in Round 1):** Primary language of the site (e.g., Persian/RTL vs English/LTR, plus whether WPML multilingual is needed), theme name, text-domain/slug, prefix (2–10 lowercase chars), and Block Theme (FSE + `theme.json` v3 + Block Bindings) vs Hybrid (PHP + `theme.json`).
-  2. **Templates, CPTs & Metafields:** Required pages/templates (front-page, landing, services, about, contact, archive, etc.), CPTs/taxonomies, and each section's metafields + defaults.
-  3. **Theme Options & Settings (`inc/settings.php`):** Which site-wide options belong in **Theme Options** (`register_setting` + `show_in_rest => true` + Admin Options Page under Appearance), e.g., header/footer variants, contact info, social links, announcement bar, WooCommerce display toggles, and typography/color presets in `theme.json`.
-  4. **Custom In-House Plugins (`inc/integrations.php`):**
-     - **Smart Search (`smart-search` / `SSR_Plugin`):** Choose between `[ssr_search]` (inline bar) vs `[ssr_search_modal]` (modal trigger) in the header, WooCommerce product search integration, and `SSR_Integrations` adapter compatibility.
-     - **Smart Login FA (`smart-login-fa` / `SML_Loader`):** Choose between `[smart_login_button]` in the header and `[smart_login_form]` on a dedicated login/register page template, WooCommerce My Account integration, and LiteSpeed Cache-safe state.
-  5. **Ecosystem & Localization:** SEO plugin (recommend **Rank Math SEO** by default, with Yoast SEO as an alternative), WPML secondary languages, WooCommerce pages/blocks, and Export/Import defaults.
+Forms are custom-coded with no form plugin unless the user asks for one, and must pass the security tests in `references/forms.md`.
 
-Once the frontier is empty, present:
-1. The full **Field Config & Options Table** (`key`, `label`, `type`, `section`, `post_types`, `ui` [bindings/sidebar/metabox/options], `default`, `help`, `wpml_action`)
-2. The **Project Phase Plan** below (tailored to the approved scope)
+Live search and custom login come from the developer's own plugins where wanted (`references/integrations.md`).
 
-Wait for explicit approval before writing any code. Execute **one phase at a time** using `git`: after each phase, run `php -l` on PHP files and `node --check` on JS files, show a short summary/diff, commit, and wait for user approval before starting the next phase.
+Speed comes from removing code. LiteSpeed completes the result on a light theme; it cannot cure a heavy one. Never promise rankings: speed is one factor, and it does not make up for damaged content or URLs.
 
-### Project Phase Plan (Default 8 Phases)
-- **Phase 1 — Scaffold & Design System:** `style.css`, `theme.json` (v3, self-hosted fonts, palette, typography, layout), `functions.php`, `inc/setup.php` (supports, textdomain, `register_nav_menus` for `primary`/`topbar`/`mobile`/`footer`, CPTs, taxonomies, `mytheme/image` Block Binding), `inc/assets.php` (conditional per-page asset loader), `parts/header.html`, `parts/footer.html`, `rtl.css`.
-- **Phase 2 — MCP-Ready Field Engine & Theme Options:** `inc/fields-config.php`, `inc/fields.php` (REST registration, closure sanitizers, `auth_callback`, diff-safe metabox, `mytheme_field()`), `inc/settings.php` (Theme Options + `register_setting`), and optional `assets/js/fields-sidebar.js`.
-- **Phase 3 — Templates, Patterns & Metafield-Built Pages:** `templates/*.html` (or Hybrid PHP templates) and `patterns/*.php` using Block Bindings (`core/post-meta`, `mytheme/image`) and escaped dynamic sections for repeaters/conditionals, referencing `uploads/` Attachment IDs.
-- **Phase 4 — SEO, WPML & Custom Plugins Integration:** `inc/seo.php` (Rank Math default / Yoast breadcrumbs & clean hand-off), `wpml-config.xml` (fields, CPTs, taxonomies, admin-texts), `inc/integrations.php` (Custom Search & Custom Login plugins with guards & fallbacks).
-- **Phase 5 — WooCommerce Support:** `inc/woocommerce.php` (gallery supports, hooks, AJAX cart fragments, product REST metafields), WooCommerce templates (`archive-product.html`, `single-product.html`, Cart/Checkout Blocks compatibility), and conditional WC asset isolation.
-- **Phase 6 — Speed, LiteSpeed & Export/Import:** LiteSpeed Cache auto-purge hooks on REST/meta updates, `data-no-lazy="1"` / `fetchpriority="high"` on LCP hero, and `inc/import-export.php` (portable JSON Export/Import with automatic `uploads/` media remapping).
-- **Phase 7 — Tooling, CI & Documentation:** `phpcs.xml.dist`, `phpstan.neon`, `.github/workflows/ci.yml`, `docs/blueprint.json`, and `docs/fields.md` (with `curl` verification commands).
-- **Phase 8 — Full Verification & Sign-Off:** Run `php -l`, `phpcs`, `phpstan`, `node --check`, WordPress Playground (`@wp-playground/cli`), all 5 Security Tests, Theme Check, WooCommerce flow & asset isolation, and Responsive tests (Mobile `375×812`, Tablet `768×1024`, Desktop `1280×800`/`1440×900`, LTR & RTL).
+## Why this order of work
 
----
+Most migration mistakes are not coding mistakes. They are things nobody knew the old site was doing: FAQ schema generated by Elementor, stored form entries, a popup, a tracking script, text hidden in a widget. So look first, ask second, build third.
 
-## 3. Theme Directory Structure (Block Theme / FSE)
+1. **Audit** the site and record its speed (read-only)
+2. **Ask** only what the audit cannot answer
+3. **Prototype** the key templates in HTML and get approval
+4. **Plan** and get approval
+5. **Build** locally
+6. **Prove** with tests and before/after comparisons
+7. **Demo** and get approval
+8. **Install inactive** on the live site
+9. **Launch** with a rollback plan
 
-```text
-mytheme/
-  style.css                 Theme header (Text Domain, Tags: block-patterns, full-site-editing, rtl-language-support) + minimal CSS (footer margin reset, equal-cards)
-  theme.json                Schema v3 central design system (settings, palette, typography, spacing, styles)
-  functions.php             Requires inc/*.php cleanly
-  wpml-config.xml           WPML translation rules for metafields, CPTs, taxonomies, admin-texts
-  rtl.css                   RTL overrides (if not using pure logical CSS)
-  templates/                HTML block templates (NO subdirectories)
-    index.html
-    front-page.html
-    page.html
-    single.html
-    archive.html
-    search.html
-    404.html
-    archive-product.html    WooCommerce shop/archive (when WC enabled)
-    single-product.html     WooCommerce single product (when WC enabled)
-  parts/                    Reusable template parts (MUST NOT be nested in subdirectories)
-    header.html
-    footer.html
-  patterns/                 PHP block patterns (with Title, Slug, Categories header)
-    hero-bound.php          Pattern using Block Bindings to page metafields
-    cta.php
-  styles/                   Optional style variations (*.json)
-  inc/
-    setup.php               Theme supports, textdomain, CPTs, taxonomies, block bindings
-    assets.php              Local fonts/CSS/JS enqueuing with proper versioning
-    fields-config.php       Single source of truth for all content fields
-    fields.php              REST registration, metabox, diff-safe save, mytheme_field()
-    settings.php            Site-wide settings (register_setting + Settings API page)
-    seo.php                 Rank Math & Yoast breadcrumb/compatibility helpers
-    woocommerce.php         Conditional WooCommerce supports, hooks, fragments, product meta
-    integrations.php        Safe hooks/wrappers for custom Search & Login plugins (guarded with function_exists/shortcode_exists)
-    import-export.php       Portable JSON export/import for pages, metafields, settings & uploads/ media remapping
-  phpcs.xml.dist            WPCS + WordPress.Security ruleset (prefix & text-domain enforced)
-  phpstan.neon              Static analysis with szepeviktor/phpstan-wordpress
-  .github/workflows/ci.yml  CI: php -l, phpcs, phpstan, node --check, Playground smoke test
-  assets/
-    fonts/                  Self-hosted WOFF2 fonts (declared in theme.json fontFace)
-    css/
-    js/
-      fields-sidebar.js     Gutenberg Document Settings sidebar for short metafields
-  woocommerce/              Minimal PHP overrides only when hooks/blocks are insufficient
-  languages/                .pot / translation files
-  docs/
-    blueprint.json          One-command WordPress Playground setup (theme + WC + SEO)
-    fields.md               Complete key reference + REST/MCP verification commands
-```
+## Approval gates
 
----
+Stop only here. Between gates keep going, with one commit and a short report per phase.
 
-## 4. Block Theme & `theme.json` Best Practices
+| Gate | What the user approves |
+|---|---|
+| 1. Prototype | The HTML pages: look and layout |
+| 2. Plan | Templates, field table, settings, and what will not carry over |
+| 3. Demo | Look, content, text changes and page weight |
+| 4. Inactive install | Upload and content import, invisible to visitors |
+| 5. Launch | Activation, timing and rollback |
+| 6. Clean-up | Removing the old builder and its data, weeks later |
 
-Incorporating `wp-block-themes` and `wordpress-block-theming` standards:
+Approving one gate does not approve the next. "Run all phases" means local work, not changes to the live site. Creating a GitHub repository, the first push and every release also need a yes; local commits do not.
 
-1. **`theme.json` (Schema v3):**
-   - Set `"$schema": "https://schemas.wp.org/trunk/theme.json"` and `"version": 3`.
-   - Enable `"appearanceTools": true`, configure `"layout": { "contentSize": "800px", "wideSize": "1280px" }`.
-   - Define custom `"color.palette"` with `"defaultPalette": false` and `"defaultGradients": false`.
-   - Define grounded 6-step `"typography.fontSizes"` using `clamp()` (body `1rem`, h1 ≤ `2.5rem–3.5rem`, body `lineHeight` `1.5–1.65`, heading `lineHeight` `1.1–1.3`).
-   - Understand the **Style Hierarchy**: `core defaults → theme.json → child theme → user customizations (DB)`. If `theme.json` or `styles/*.json` edits appear ignored, check for user customizations saved in the Site Editor database.
-2. **Block Markup & Landing Page Composition:**
-   - **Full-bleed wrapper, constrained content:** Every major page section uses `<!-- wp:group {"align":"full","style":{"spacing":{"margin":{"top":"0"}}},"layout":{"type":"constrained"}} -->` so sections span edge-to-edge while inner content respects `contentSize`.
-   - Set `"align":"wide"` on `wp:columns` blocks.
-   - Header `wp:site-title` MUST use `"level":0` (renders `<p>`, not `<h1>`) so the page keeps a single `<h1>` for SEO.
-   - Include `.wp-site-blocks > footer { margin-block-start: 0; }` in `style.css`.
-   - **Prohibited in templates/patterns:** No `<inner-blocks>` tags (expand full markup), no decorative HTML comments (`<!-- Hero Section -->` — only `<!-- wp:... -->` block comments), no emojis, and no unverified external/stock image URLs.
-3. **Template Parts Rule:** Files in `parts/` must live directly in `parts/` (never in nested subdirectories).
-4. **WordPress Admin Navigation Menus (`Appearance → Menus`):**
-   - Register four standard menu locations in `inc/setup.php` (`after_setup_theme`) via `register_nav_menus()`:
-     - `primary` — Primary Header Menu
-     - `topbar` — Topbar Menu (`depth => 1`)
-     - `mobile` — Mobile Drawer Menu (falls back to `primary` if unassigned)
-     - `footer` — Footer Menu (`depth => 1`)
-   - Render them cleanly via a dynamic block or PHP pattern using `wp_nav_menu()` with `has_nav_menu()`, `container => 'nav'`, escaped `container_aria_label`, and `fallback_cb => false` (keeps `Appearance → Menus` and **WPML Menu Sync** working natively even in Block Themes).
-   - Mobile menu drawer must support `aria-expanded`, `aria-controls`, `Esc` key close, and ≥ `44×44px` touch targets.
+## Step 1: Audit (mode 2) or discovery (mode 1)
 
----
+Read `references/audit.md` and `references/tools.md` (extraction script, before-snapshot, SSH). Run the audit before asking questions. Produce a **site profile**:
 
-## 5. MCP-Ready Field Engine & Block Bindings
+| Axis | Values | Effect |
+|---|---|---|
+| Kind | corporate, shop, both | read `references/woocommerce.md` |
+| Languages | one, many, planned | read `references/multilingual.md` |
+| Direction | LTR, RTL, both | styles, fonts, digits, dates |
+| Builder | Elementor free, Pro, add-ons, version 4 | widget mapping |
 
-### A. Registration & Diff-Safe Engine (`inc/fields-config.php`, `inc/fields.php`)
-- **Allowed types:** `text`, `textarea`, `rich`, `url`, `email`, `int`, `bool`, `image` (attachment ID), `select`, `array` (repeater with full JSON schema + `additionalProperties => false`).
-- **No Default Placeholder Text:** Content fields MUST NOT have default placeholder text (`default => ''` for strings/urls/emails, `0` for `int`/`image`, `array()` for repeaters). Editors/AI must explicitly fill content.
-- **Required Fields (`required => true`):** Show a `*` indicator and HTML5 `required` attribute in the metabox **only when the parent section is enabled** (so hidden sections never block saving), plus a non-blocking admin notice if an enabled section has empty required fields (keeping REST/MCP partial writes flexible).
-- **Section Visibility Toggles (`mytheme_<section>_enabled`):** Every page section has a `bool` toggle (default `true`). In PHP templates/dynamic blocks, if `<section>_enabled` is `false` **OR all content fields in that section are empty**, skip rendering the section completely (**zero HTML output** — never use CSS `display: none` or `hidden`).
-- **Empty Field Suppression:** If any individual field is empty, **do NOT render that field or its wrapper HTML tag** (e.g., no empty `<p></p>`, `<a class="button"></a>`, or `<img>`).
-- **Client-Friendly Repeater Metabox (Zero JSON in Admin):** Never render raw JSON textareas in wp-admin. For variable-count `array` repeaters, render simple HTML inputs + media picker per row with **"Add Row" / "Remove"** buttons (managed by lightweight admin JS), while still registering the full `array` JSON schema in `show_in_rest` for MCP/REST. Use fixed numbered keys only for sections with a fixed item count.
-- **Post type support:** Every post type with fields MUST have `'show_in_rest' => true` and `'custom-fields'` support.
-- **Closure-wrapped sanitizers:** Always wrap `sanitize_callback` in a closure calling `mytheme_sanitize_field( $value, $field )` (never pass `esc_url_raw` directly).
-- **Auth callbacks:** `edit_post` for post meta, `edit_term` for term meta, `edit_user` for user meta, `manage_options` for `register_setting`.
-- **Diff-Safe Metabox Save:** Render `mytheme_orig[$key]` MD5 hashes. On `save_post`, compare with `hash_equals()` and only update fields the human changed—preserving REST/MCP writes made while the edit screen was open.
+Record the baseline speed now (`references/performance.md`). After launch it cannot be measured any more.
 
-### B. Connecting Metafields to Block-Built Pages
-1. **Block Bindings (`core/post-meta`) for Text, Headings & Buttons (WP 6.5+, editable 6.7+):**
-   ```html
-   <!-- wp:heading {"level":1,"metadata":{"bindings":{"content":{"source":"core/post-meta","args":{"key":"mytheme_hero_title"}}}}} -->
-   <h1 class="wp-block-heading"></h1>
-   <!-- /wp:heading -->
+Report defects of the current site separately: staging-domain links, editor notes left in text, duplicated blocks, empty or wrong H1, another page's meta description, expired dates or prices. A form that loses data or leaks sensitive data is reported at once (`references/audit.md`).
 
-   <!-- wp:buttons -->
-   <div class="wp-block-buttons"><!-- wp:button {"metadata":{"bindings":{"text":{"source":"core/post-meta","args":{"key":"mytheme_hero_button_label"}},"url":{"source":"core/post-meta","args":{"key":"mytheme_hero_button_url"}}}}} -->
-   <div class="wp-block-button"><a class="wp-block-button__link wp-element-button"></a></div>
-   <!-- /wp:button --></div>
-   <!-- /wp:buttons -->
-   ```
-2. **Custom Image Binding Source (`mytheme/image`):**
-   Since image metafields store integer attachment IDs (for clean REST/MCP uploads via `/wp/v2/media`), register `mytheme/image` in `inc/setup.php` using `register_block_bindings_source()` to resolve `url` and `alt` from the attachment ID.
-3. **Dynamic Blocks / PHP Patterns for Conditional Rendering & Repeaters (Recommended for Metafield Pages):**
-   Because static Block Bindings cannot strip empty wrapper HTML or hide an entire section server-side, register server-rendered blocks (`render.php`) or PHP patterns/templates that check `mytheme_field( '<section>_enabled' )` and skip empty fields/sections completely with full escaping (`esc_html`, `esc_attr`, `esc_url`, `wp_get_attachment_image`).
-4. **Gutenberg Sidebar (`assets/js/fields-sidebar.js`):**
-   For short fields marked `'sidebar' => true`, enqueue a no-build `PluginDocumentSettingPanel` script using `wp.coreData.useEntityProp( 'postType', postType, 'meta' )`.
+## Step 2: Ask
 
----
+Read `references/questions.md`. Its first question is always the developer's name and website address. Rules:
 
-## 6. SEO Integration (Rank Math & Yoast SEO)
+- Skip what the audit answered; state it as an assumption the user can correct.
+- At most three rounds. A round holds every question that can be asked now; a question that depends on another answer waits.
+- Every question has choices and a recommendation, so "all recommended" or "1b, 4c, rest recommended" works.
+- Ask in the user's language. Ask which language code and documentation should use.
+- Do not ask questions whose answer changes nothing.
+- Never ask for passwords or secret keys in chat; the user enters them in wp-admin.
 
-1. Call `add_theme_support( 'title-tag' );` in `after_setup_theme`. Never output `<title>`, `<meta name="description">`, Open Graph, or duplicate Schema.
-2. Keep one `<h1>` per page (from hero title binding/field or `wp:post-title {"level":1}`), proper `<h2>`–`<h6>` hierarchy, and media library `alt` attributes.
-3. Provide `mytheme_breadcrumbs()` in `inc/seo.php` checking `function_exists( 'rank_math_the_breadcrumbs' )` and `function_exists( 'yoast_breadcrumb' )`.
-4. Do not create custom SEO title/description meta fields; Rank Math and Yoast manage their own REST/MCP fields.
+## Step 3: HTML prototype
 
----
+Read `references/html-prototype.md`. For an existing site, the user first chooses: **keep the old design** or **change it**. Either way, build the key templates as static HTML (home, about, contact, services, article, category; on shops also product, product category, cart, checkout and login) and write no theme code until they are approved. When the design is kept, measure the live page and compare section by section **before** showing the prototype.
 
-## 7. WPML Multilingual & RTL Standards
+## Step 4: Plan
 
-1. Call `load_theme_textdomain( 'mytheme', get_template_directory() . '/languages' );` on `after_setup_theme`.
-2. Wrap all PHP/pattern strings in `esc_html__()`, `esc_html_e()`, `esc_attr__()`, `_n()`.
-3. Maintain **`wpml-config.xml`** at theme root:
-   - `<custom-fields>`: `action="translate"` for `text`, `textarea`, `rich`, `url`, `email`; `action="copy"` for `image`, `int`, `bool`, `select`.
-   - `<custom-types>` and `<taxonomies>` with `translate="1"`.
-   - `<admin-texts>` for `register_setting` options (`mytheme_phone`, `mytheme_footer_text`, etc.).
-4. Resolve hardcoded post/page/attachment IDs via `apply_filters( 'wpml_object_id', $id, $type, true )`.
-5. Support RTL using CSS logical properties (`margin-inline`, `padding-inline`, `text-align: start`) and `rtl.css`.
+A short document:
 
----
+1. Site profile and assumptions
+2. **Conversion map:** each Elementor page or template to its new template
+3. **Field table:** key, label, type, section, where it is edited (page meta field or theme settings), help, translation behaviour. It lists **every** visible text.
+4. Settings, menus, forms
+5. **What will not carry over**, and the replacement. Write this even when empty.
+6. **Speed budget** per page type, beside today's numbers, with a separate line for external scripts
+7. Phases, risks, and what the user must supply
 
-## 8. WooCommerce Standards & Support
+## Step 5: Build
 
-Load `inc/woocommerce.php` only when `class_exists( 'WooCommerce' )`:
-1. **Supports:** `woocommerce`, `wc-product-gallery-zoom`, `wc-product-gallery-lightbox`, `wc-product-gallery-slider`.
-2. **Block Theme & Classic WooCommerce Pages:**
-   - Support Shop/Product Archives (`archive-product.html`), Single Product (`single-product.html`), Product Categories/Tags, Cart, Checkout (compatible with **WooCommerce Cart & Checkout Blocks**), and My Account.
-   - Prefer WooCommerce hooks and `woocommerce_add_to_cart_fragments` (properly escaped) over overriding core PHP templates in `woocommerce/`.
-3. **MCP-Ready Product Meta:** Register custom product fields on `'product'` with `show_in_rest => true`, `'custom-fields'` support, `auth_callback`, and add them to `wpml-config.xml` (WooCommerce Multilingual compatible).
+First read `references/wordpress-current.md` and check the latest and the host's WordPress versions, so the code uses current methods. Keep `references/security.md` open while writing.
 
-### Custom In-House Plugins (`inc/integrations.php`)
-Integrate the user's **Smart Search** (`maziyarnikbakhsh/smart-search`) and **Smart Login FA** (`maziyarnikbakhsh/smart-login-fa`) plugins cleanly without hard-coupling:
-- **Smart Search (`SSR_Plugin` / `SSR_Integrations`):**
-  - Check `shortcode_exists( 'ssr_search' )` / `shortcode_exists( 'ssr_search_modal' )` (or `class_exists( 'SSR_Plugin' )`) before rendering; fall back to `get_search_form()` if deactivated.
-  - Provide clean theme wrapper hooks/adapter support if registering with `SSR_Integrations`.
-- **Smart Login FA (`SML_Loader`):**
-  - Check `shortcode_exists( 'smart_login_button' )` for the header account/login slot and `shortcode_exists( 'smart_login_form' )` for dedicated auth page templates; fall back to `wp_login_url()` if deactivated.
-- Expose dedicated header/template slots (`do_action( 'mytheme_header_search' )`, `do_action( 'mytheme_header_account' )`) and/or block pattern placeholders.
-- Keep logged-in/login-modal state and live search AJAX-driven or ESI-safe so LiteSpeed Cache continues serving `hit` on public pages.
+Then read `references/theme-architecture.md`, `references/code-structure.md` and `references/theme-settings.md`, and `references/forms.md` if the site has forms.
 
----
+| Phase | Output | When |
+|---|---|---|
+| 1 | Git repository, version `0.1.0`, scaffold, `theme.json`, header, footer, menus, local fonts | always |
+| 2 | Field engine, settings panel and page fields: run `scripts/install_engine.py`, then fill the two config files (`references/tools.md`). Never a new design | always |
+| 3 | Page templates and sections | always |
+| 4 | SEO, forms, LiteSpeed hooks, plugin integrations | always |
+| 5 | WooCommerce | shops |
+| 6 | Multilingual and RTL | when needed |
+| 7 | Content extraction, import and export | always |
+| 8 | Tests, CI, release ZIP, docs, demo | always |
 
-## 9. Performance, Accessibility, Extensibility & CI/CD
+If the user has a tested theme from an earlier project, reuse its templates and forms where they fit.
 
-### Performance, LiteSpeed Compatibility & Core Web Vitals (LCP / CLS / INP)
-- **Self-Hosted Fonts:** Store `.woff2` fonts in `assets/fonts/` and declare them in `theme.json` (`settings.typography.fontFamilies[].fontFace`). Avoid external Google Fonts CDNs.
-- **Hero / LCP Image:** Render above-the-fold hero images with `loading="eager"`, `fetchpriority="high"`, and `data-no-lazy="1"` (so LiteSpeed Lazy Load never delays LCP); render below-the-fold images with `loading="lazy"` and explicit `width`/`height` or CSS `aspect-ratio` to prevent CLS.
-- **No Inline CSS/JS Bloat:** Never hardcode `<style>` or `<script>` blocks inside templates, parts, or patterns. Keep all CSS and JS in external modular files under `assets/css/` and `assets/js/` (only use `wp_add_inline_script( ..., 'before' )` for minimal JSON config when strictly needed).
-- **Strict Per-Page Conditional Enqueuing (`inc/assets.php`):**
-  - Register assets first (`wp_register_style`, `wp_register_script`), then enqueue **only on the exact pages/templates/blocks that need them**:
-    - WooCommerce CSS/JS ONLY on `is_woocommerce() || is_cart() || is_checkout() || is_account_page()` (never on Contact, About, or Blog pages).
-    - Page-specific JS/CSS (e.g., contact page map/form, product gallery, sliders/accordions) ONLY when `is_page_template()`, `has_block()`, `is_singular()`, or `is_front_page()` matches.
-    - Per-block CSS via `wp_enqueue_block_style()` so styles load only when that block exists on the page.
-  - Use `array( 'strategy' => 'defer', 'in_footer' => true )` on non-critical scripts, and `filemtime()` or theme version (never `time()`/`rand()`).
-- **LiteSpeed Cache Compatibility (100% Cache-Hit Friendly):**
-  - Never call `session_start()` or set custom PHP cookies on public frontend requests (which bypasses LSCache).
-  - Keep cached HTML identical for guests: load dynamic user/cart state via WooCommerce AJAX fragments (`woocommerce_add_to_cart_fragments`) or LiteSpeed ESI (`litespeed_esi_load-*`) when available.
-  - Write clean, modular CSS/JS compatible with LiteSpeed **Minify, Combine, UCSS (Unique CSS), and Delay JS** (no `document.write()`, no hardcoded `<script>` tags).
-  - **Auto-Purge on REST / MCP Meta Updates:** Hook `updated_post_meta` / `update_option` (for theme keys) to purge LiteSpeed Cache automatically when AI/MCP updates content:
-    ```php
-    if ( has_action( 'litespeed_purge_post' ) ) {
-        do_action( 'litespeed_purge_post', $post_id );
-    }
-    ```
+## Step 6: Prove
 
-### Accessibility (WCAG 2.1 AA)
-- Include a `.skip-link.screen-reader-text` targeting `#primary`, proper `<nav aria-label="...">` landmarks, keyboard-accessible menus, `@media (prefers-reduced-motion: reduce)` fallbacks, and ≥ 4.5:1 text contrast in `theme.json` palette.
+Done means shown with real output, not "should work". See `references/testing.md`; `scripts/site_snapshot.py` and `scripts/check_theme.py` cover the text, URL, SEO, inline and hard-coded checks (`references/tools.md`).
 
-### Extensibility & Child-Theme Readiness
-- Always use `get_theme_file_uri()` and `get_theme_file_path()` (never `get_template_directory_*`) so child themes can override any asset or partial.
-- Expose `apply_filters( 'mytheme_fields', $fields )` in `inc/fields-config.php` and `do_action()` hooks around major template sections.
+- [ ] Text coverage: every sentence of the old site is in the new one or on an approved removal list
+- [ ] No hard-coded visible text, and the settings panel tests, including that it matches the standard panel (`references/theme-settings.md`)
+- [ ] No inline CSS or JS beyond the listed exceptions, and each page loads only its own files (`references/code-structure.md`)
+- [ ] Every published URL answers 200 or has a chosen redirect
+- [ ] SEO parity: title, description, canonical, H1, schema, sitemap (`references/seo.md`)
+- [ ] HTML5 landmarks and heading order, and page 2+ of every listing `noindex, follow` with the page number in the title: `site_snapshot.py check` (`references/seo.md`, `references/theme-architecture.md`)
+- [ ] Speed before and after, same pages and method, inside budget, with the live site's external scripts counted
+- [ ] Cache: a second guest visit is a `hit`, and a REST edit shows up
+- [ ] Security review, tools and dynamic tests (`references/security.md`); a failure blocks the demo
+- [ ] Forms: every security test in `references/forms.md`, then a real send
+- [ ] Release ZIP installs on a clean WordPress
+- [ ] Running the content import twice changes nothing
+- [ ] 375, 768 and 1440 wide: no horizontal scroll, no broken images
+- [ ] `php -l`, PHPCS, PHPStan, Theme Check, empty error log
+- [ ] Shops: a full purchase to the order-received page
+- [ ] Multilingual: all of the above in every language
 
-### Theme & Page Data Export / Import (`inc/import-export.php`)
-Enable seamless migration from local development to a fresh WordPress install (with plugins + theme):
-- **Admin UI (`Appearance → Theme Import/Export`):** Protected by `current_user_can( 'manage_options' )` and `wp_verify_nonce()`.
-- **Export (`mytheme-export.json`):** Exports theme `register_setting` options, `theme_mods`, pages/posts/CPTs (title, slug, status, `post_content`, template, and all registered metafields from `fields-config.php`), menus, and a media manifest (Attachment ID → source URL, filename, `alt_text`, title).
-- **Import (Secure & Idempotent):**
-  - Validates JSON structure and file extension/MIME type (`wp_check_filetype_and_ext()`).
-  - Imports referenced media into `wp-content/uploads/` (only allowed image MIME types) and builds an `old_id => new_id` attachment map.
-  - Upserts pages/CPTs by slug (avoiding duplicates on re-import), remaps all `image` metafields (including inside `array` repeaters) to the new `uploads/` Attachment IDs, and sanitizes every value through `mytheme_sanitize_field()`.
-  - Also compatible with native WordPress WXR (`Tools → Export` / `WP-CLI`) since field keys have no leading `_`.
+Say what was not tested and why.
 
-### AI / MCP Media & Code Quality Tooling
-- **Media Uploads (`uploads/` Only) & `alt_text`:** When an AI/MCP workflow needs images for pages or products, upload them to the WordPress Media Library (`POST /wp/v2/media` → `wp-content/uploads/`) with `alt_text` set, then store the returned Attachment ID in the `image` metafield. Never hardcode theme-folder image paths for content.
-- **Tooling & CI:** Include `phpcs.xml.dist` (`WordPress-Extra`, `WordPress.Security`), `phpstan.neon` (`phpstan-wordpress`), and `.github/workflows/ci.yml` running `php -l`, `phpcs`, `phpstan`, `node --check`, and a Playground smoke test.
+## Steps 7 to 9: Demo, install, launch
 
----
+Read `references/go-live.md` before touching a live site; its launch conditions (captcha keys, a real form test, mail, tracking) are settled before gate 5. In short: demo with auto login and say which images or plugins are stand-ins; install the theme **inactive**; import content in two stages ("content only" is invisible, "structure" changes what visitors see and runs only at launch); keep Elementor deactivated for some weeks so rollback stays possible.
 
-## 10. WordPress Playground Testing
+## Versioning
 
-Test the theme locally in an isolated WordPress instance before touching any staging/live server using **WordPress Playground**:
+Every theme is in Git from phase 1. See `references/git-releases.md`.
 
-1. **Quick Local Server (mount current theme):**
-   ```bash
-   npx @wp-playground/cli server --auto-mount=.
-   ```
-   Or mount explicitly to `wp-content/themes/mytheme` with a `blueprint.json` (in `docs/blueprint.json` or temp) that:
-   - Enables `WP_DEBUG` and `WP_DEBUG_LOG`
-   - Activates `mytheme`
-   - Optionally installs `woocommerce` and `seo-by-rank-math` (or `wordpress-seo`) to verify integration
-2. **What to Verify in Playground:**
-   - Theme activates cleanly with **zero** PHP fatal errors, warnings, or deprecation notices.
-   - `theme.json` styles, `templates/*.html`, `parts/*.html`, and `patterns/*.php` render properly in both Site Editor and frontend.
-   - Metafields appear in `OPTIONS /wp-json/wp/v2/pages` (and CPTs/`product`) and writing via REST updates the live page via Block Bindings or dynamic templates.
-   - WooCommerce Shop, Single Product, Cart, Checkout, and My Account pages render cleanly without JS/CSS errors.
+## Keep improving
 
----
-
-## 11. Security Rules & Security Tests
-
-### Mandatory Security Controls
-- **Direct Access:** Every PHP file starts with `defined( 'ABSPATH' ) || exit;`.
-- **Input Sanitization:** Unslash with `wp_unslash()` and sanitize per type (`sanitize_text_field`, `sanitize_textarea_field`, `wp_kses_post`, `esc_url_raw`, `sanitize_email`, `absint`, `rest_sanitize_boolean`).
-- **Late Output Escaping:** Escape at the exact point of output (`esc_html`, `esc_attr`, `esc_url`, `esc_textarea`, `wp_kses_post`, `wp_json_encode`). Never raw-echo `mytheme_field()` or `get_post_meta()`.
-- **CSRF & Capabilities:** Verify `wp_verify_nonce()` on every form/metabox save, `check_ajax_referer()` on AJAX, and `current_user_can()` on every save and REST `auth_callback`.
-- **Database & Filesystem:** Use `$wpdb->prepare()` for any custom SQL; never use `extract()`, `eval()`, `unserialize()` on untrusted input, dynamic `include`/`require` from user input, or external CDN JS/CSS.
-
-### Security Tests (Run Before Sign-Off)
-1. **Static & Lint Checks:**
-   - `php -l` on every `.php` file (0 syntax errors) and `node --check` on every `.js` file.
-   - Scan codebase for unsafe patterns: raw `echo` of `mytheme_field(` / `get_post_meta(`, unescaped `$_GET`/`$_POST`/`$_REQUEST`, `eval(`, `extract(`, `unserialize(`, and un-prepared `$wpdb->` queries.
-   - Run PHPCS with `WordPress` / `WordPress.Security` sniffs if installed.
-2. **Broken Access Control (REST 401/403 Test):**
-   - Attempt `POST /wp-json/wp/v2/pages/<id>` (meta update) and `POST /wp/v2/settings` using a `subscriber` or unauthenticated request — **must return `401` or `403`**.
-3. **XSS & URL Injection Test:**
-   - Write `<script>alert(1)</script>`, `" onmouseover="alert(1)`, and `javascript:alert(1)` into `text`, `textarea`, `url`, and `rich` fields via REST/metabox.
-   - Verify `javascript:` URLs are stripped by `esc_url_raw()`/`esc_url()`, `<script>` tags are escaped in `text`/`textarea`, and `rich` strips `<script>`/`on*` handlers via `wp_kses_post()`.
-4. **CSRF Nonce Tampering Test:**
-   - Submit the post edit form with a missing or invalid `mytheme_fields_nonce` — verify no meta values are modified.
-5. **Diff-Safe Concurrency Test:**
-   - Open the edit screen, update a field via REST, then click Update in wp-admin without modifying that field — verify the REST value is preserved.
-
----
-
-## 12. WordPress, WooCommerce & Responsive Web Standards Tests
-
-### A. Official WordPress Standards Tests
-- **Theme Check & WPCS:** Verify `style.css` headers, `text-domain` consistency, no deprecated WordPress functions, `wp_body_open()`, `language_attributes()`, `add_theme_support` declarations, and clean `phpcs` (`WordPress-Core`, `WordPress-Extra`, `WordPress.Security`) + `phpstan`.
-- **Theme Check Plugin:** Run the official **Theme Check** plugin in WordPress Playground or staging with zero errors/required warnings.
-
-### B. Official WooCommerce Standards Tests
-- **Template Status:** In **WooCommerce → Status → Templates**, confirm zero outdated overrides (prefer hooks over copying files into `woocommerce/`).
-- **Asset Isolation Check:** Confirm WooCommerce CSS/JS handles are **not** loaded on non-WooCommerce pages (e.g., Contact Us, About, Blog).
-- **Full E-Commerce Flow:** Test Shop archive, Category filters, Single Product gallery (zoom/lightbox/slider), variable product selection, Add to Cart + AJAX mini-cart fragments, Cart, Checkout (classic & Blocks), My Account, and Order Received.
-
-### C. Responsive Web Design Tests (Mobile, Tablet, Desktop & RTL)
-Test all key pages (Home, Landing, Blog, Contact, Shop, Single Product, Cart, Checkout) in Playground/browser across three viewport tiers (in both LTR and RTL if multilingual):
-- **Mobile (`375×812` & `360×800`):**
-  - Zero horizontal overflow (`document.documentElement.scrollWidth <= window.innerWidth`).
-  - Tap/touch targets ≥ `44×44px`, base body font ≥ `16px`, mobile navigation menu opens/closes smoothly with touch and keyboard (`Esc` / `Tab`).
-- **Tablet (`768×1024` & `1024×768`):**
-  - Multi-column grids (`wp:columns`, WooCommerce product grids) wrap cleanly without cramped cards or clipped text.
-- **Desktop (`1280×800` & `1440×900`):**
-  - `contentSize` (`800px`) and `wideSize` (`1280px`) / `alignfull` bands align cleanly with balanced visual rhythm.
-- **Web Standards & Core Web Vitals:** Valid semantic HTML5 landmarks, single `<h1>` per page, `srcset`/`sizes` on `uploads/` images, ≥ `4.5:1` contrast, zero console/network errors, and Lighthouse checks (Performance, Accessibility, Best Practices, SEO).
-
----
-
-## 13. Final Verification Checklist
-
-- [ ] `php -l`, `phpcs` (`WordPress-Extra` + `WordPress.Security`), `phpstan`, and `node --check` pass with 0 errors.
-- [ ] `WP_DEBUG` and `WP_DEBUG_LOG` produce zero notices/warnings/deprecations in WordPress Playground (`docs/blueprint.json`).
-- [ ] All 5 Security Tests above pass (static scan, 401/403 auth, XSS/URL injection, CSRF nonce, diff-safe save).
-- [ ] Performance, LiteSpeed & A11y: self-hosted fonts in `theme.json`, no inline `<style>`/`<script>` bloat, strict per-page conditional CSS/JS (`inc/assets.php`), `fetchpriority="high"` + `data-no-lazy="1"` on LCP hero, no `session_start()`, LSCache auto-purge on REST meta updates, ≥ 4.5:1 contrast, `skip-link`, `prefers-reduced-motion`.
-- [ ] `theme.json` validates against schema v3; `parts/` has no subdirectories; Site Editor reflects styles; `primary`, `topbar`, `mobile`, and `footer` menus are managed from `Appearance → Menus`.
-- [ ] REST `OPTIONS /wp/v2/pages` (and CPTs/`product`) exposes all fields with types and descriptions, and `POST` updates render on the live page.
-- [ ] Metabox UX & Conditional Output: zero JSON in admin UI (simple Add/Remove repeater rows), no default placeholder text on content fields, conditional `required` on enabled sections, empty fields render zero wrapper HTML, and disabled sections output zero HTML (no CSS `display: none`).
-- [ ] `wpml-config.xml` covers all custom fields, CPTs, taxonomies, and site-wide options.
-- [ ] Rank Math / Yoast owns `<title>` and meta tags without duplication.
-- [ ] WooCommerce Shop, Product, Cart, Checkout, and My Account pages render cleanly, with zero outdated template overrides and WooCommerce assets excluded from non-WC pages.
-- [ ] Official WordPress Theme Check passes, and responsive tests across **Mobile (`375×812`)**, **Tablet (`768×1024`)**, and **Desktop (`1280×800` / `1440×900`)** pass with zero horizontal overflow and ≥ `44×44px` touch targets.
-- [ ] Theme Export/Import (`inc/import-export.php`) exports pages, metafields, settings, and remaps `uploads/` media IDs cleanly on a fresh WordPress install.
-- [ ] `docs/fields.md` documents every key, type, REST schema, and `curl` verification commands.
-
+At the end of each project, add new mistakes and fixes to the matching reference file.

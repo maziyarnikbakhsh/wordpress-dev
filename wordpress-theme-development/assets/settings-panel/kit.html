@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Component kit</title>
+<link rel="stylesheet" href="preview.css"><!-- preview only -->
+<link rel="stylesheet" href="wpui.css">
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<div class="demo-bar"><strong data-fa="کیت اجزای تنظیمات">Component kit</strong><a href="index.html" data-fa="پنل نمونه">Example panel</a><a href="kit.html" data-fa="کیت اجزا">Component kit</a><div class="demo-lang" role="group" aria-label="Language"><button type="button" data-demo-lang="en" aria-pressed="true">English</button><button type="button" data-demo-lang="fa" aria-pressed="false">فارسی</button></div></div>
+<div class="demo-shell">
+<nav class="demo-menu" aria-label="Admin menu"><a href="#" data-fa="پیشخوان">Dashboard</a><a href="#" data-fa="نوشته‌ها">Posts</a><a href="#" data-fa="برگه‌ها">Pages</a><a href="#" aria-current="page" data-fa="نمایش">Appearance</a></nav>
+<main class="demo-main">
+
+<!-- ===== Everything from here is the settings page callback ===== -->
+<div class="wrap wpui-wrap">
+<hr class="wp-header-end">
+<div class="wpui wpui-theme" data-scheme="light">
+<header class="wpui-appbar">
+<div class="wpui-brand"><span class="wpui-brand__logo" aria-hidden="true">MT</span><div class="wpui-brand__text"><h1 class="wpui-brand__name"><span data-fa="قالب من">My Theme</span> <span class="wpui-badge wpui-badge--primary wpui-badge--plain wpui-version">v1.0.0</span></h1><p class="wpui-brand__by"><span data-fa="توسعه:">by</span> <a href="https://example.com" data-fa="نام توسعه‌دهنده">Developer name</a></p></div></div>
+<div class="wpui-appbar__actions"><a class="wpui-btn wpui-btn--ghost" href="#" data-view><span data-fa="مشاهدهٔ سایت">View site</span></a><button type="button" class="wpui-btn wpui-btn--icon" data-wpui-scheme-toggle aria-pressed="false" aria-label="Dark mode" data-fa-aria-label="حالت تیره"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
+</header>
+<div class="wpui-app">
+<aside class="wpui-sidebar">
+<div class="wpui-find" data-wpui-ignore-dirty><label class="wpui-sr-only" for="find-setting" data-fa="یافتن تنظیم">Find a setting</label><input class="wpui-input" type="search" id="find-setting" autocomplete="off" placeholder="Find a setting" data-fa-placeholder="یافتن تنظیم"><ul class="wpui-find__list" hidden></ul></div>
+<nav class="wpui-sidenav" data-wpui-tabs data-wpui-hash aria-label="Theme settings" data-fa-aria-label="تنظیمات قالب">
+<button type="button" class="wpui-sidenav__item" aria-controls="switches"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></svg><span data-fa="سوییچ‌ها">Switches</span></button>
+<button type="button" class="wpui-sidenav__item" aria-controls="colours"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="8" r="1.4"/><circle cx="8" cy="13" r="1.4"/><circle cx="16" cy="13" r="1.4"/></svg><span data-fa="رنگ‌ها">Colours</span></button>
+<button type="button" class="wpui-sidenav__item" aria-controls="texts"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span data-fa="متن و عدد">Texts and numbers</span></button>
+<button type="button" class="wpui-sidenav__item" aria-controls="choices"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v8H4z"/><path d="M9 12h6"/></svg><span data-fa="انتخاب‌ها">Choices</span></button>
+<button type="button" class="wpui-sidenav__item" aria-controls="media"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg><span data-fa="تصویرها">Images</span></button>
+<button type="button" class="wpui-sidenav__item" aria-controls="lists"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15h18"/></svg><span data-fa="ردیف‌های تکرارشونده">Repeating rows</span></button>
+<button type="button" class="wpui-sidenav__item" aria-controls="messages"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z"/><path d="m3 6 9 7 9-7"/></svg><span data-fa="پیام‌ها">Messages</span></button>
+</nav>
+</aside>
+<div class="wpui-app__content">
+
+<!-- One form for every settings section, so saving one never wipes another.
+     In WordPress: action="options.php" + settings_fields( 'mytheme' ). -->
+<form id="mytheme-settings" action="options.php" method="post" data-wpui-dirty>
+<!-- Switches -->
+<section class="wpui-tabpanel" id="switches">
+<div class="wpui-page-head"><div class="wpui-page-head__text"><h2 data-fa="سوییچ‌ها">Switches</h2><p data-fa="برای هر چیز روشن یا خاموش.">For anything that is on or off.</p></div></div>
+<section class="wpui-card"><div class="wpui-card__head"><div><h3 data-fa="سوییچ">Switch</h3><p data-fa="نوع: bool">Type: bool</p></div></div><div class="wpui-card__body">
+<div class="wpui-switch-row" data-setting="kit_on">
+	<label for="mytheme_kit_on"><strong data-fa="روشن">Switched on</strong><span class="wpui-help" data-fa="همراه توضیح کوتاه.">With a short explanation.</span></label>
+	<span><input type="hidden" name="mytheme_kit_on" value="0"><input type="checkbox" role="switch" class="wpui-switch" id="mytheme_kit_on" name="mytheme_kit_on" value="1" checked></span>
+</div>
+<div class="wpui-switch-row" data-setting="kit_off">
+	<label for="mytheme_kit_off"><strong data-fa="خاموش">Switched off</strong><span class="wpui-help" data-fa="پیش‌فرض خاموش.">Off by default.</span></label>
+	<span><input type="hidden" name="mytheme_kit_off" value="0"><input type="checkbox" role="switch" class="wpui-switch" id="mytheme_kit_off" name="mytheme_kit_off" value="1"></span>
+</div>
+</div></section>
+<section class="wpui-card"><div class="wpui-card__head"><div><h3 data-fa="سوییچ با فیلدهای وابسته">Switch with extra fields</h3><p data-fa="فیلدها فقط هنگام روشن بودن دیده می‌شوند.">The fields appear only while it is on.</p></div></div><div class="wpui-card__body">
+<div class="wpui-switch-row" data-setting="kit_banner">
+	<label for="mytheme_kit_banner"><strong data-fa="نمایش بنر">Show banner</strong><span class="wpui-help" data-fa="روشن کنید تا فیلدها دیده شوند.">Turn on to see its fields.</span></label>
+	<span><input type="hidden" name="mytheme_kit_banner" value="0"><input type="checkbox" role="switch" class="wpui-switch" id="mytheme_kit_banner" name="mytheme_kit_banner" value="1"></span>
+</div>
+<div class="wpui-field wpui-field--row" data-depends="mytheme_kit_banner" data-setting="kit_banner_text">
+	<label class="wpui-label" for="mytheme_kit_banner_text"><span data-fa="متن بنر">Banner text</span></label>
+	<div class="wpui-control"><input class="wpui-input" type="text" id="mytheme_kit_banner_text" name="mytheme_kit_banner_text" value="Free delivery this week" data-fa-value="ارسال رایگان این هفته"></div>
+</div>
+<div class="wpui-field wpui-field--row" data-depends="mytheme_kit_banner" data-setting="kit_banner_color">
+	<label class="wpui-label" for="mytheme_kit_banner_color"><span data-fa="رنگ بنر">Banner colour</span></label>
+	<div class="wpui-control"><div class="wpui-color" data-color="" data-default="#c2410c"><input type="color" value="#c2410c" aria-label="Banner colour" data-fa-aria-label="رنگ بنر"><input class="wpui-input wpui-ltr" dir="ltr" id="mytheme_kit_banner_color" name="mytheme_kit_banner_color" value="#c2410c" maxlength="7" pattern="#[0-9a-fA-F]{6}"><button type="button" class="wpui-btn wpui-btn--sm wpui-btn--ghost" data-color-default hidden><span data-fa="پیش‌فرض">Default</span></button><div class="wpui-color__swatches" role="group" aria-label="Ready colours" data-fa-aria-label="رنگ‌های آماده"><button type="button" class="wpui-color__swatch" data-swatch="#14315c" aria-label="#14315c"></button><button type="button" class="wpui-color__swatch" data-swatch="#0f766e" aria-label="#0f766e"></button><button type="button" class="wpui-color__swatch" data-swatch="#1d4ed8" aria-label="#1d4ed8"></button><button type="button" class="wpui-color__swatch" data-swatch="#7c3aed" aria-label="#7c3aed"></button><button type="button" class="wpui-color__swatch" data-swatch="#be123c" aria-label="#be123c"></button><button type="button" class="wpui-color__swatch" data-swatch="#c2410c" aria-label="#c2410c"></button><button type="button" class="wpui-color__swatch" data-swatch="#334155" aria-label="#334155"></button><button type="button" class="wpui-color__swatch" data-swatch="#f6f8fb" aria-label="#f6f8fb"></button></div></div></div>
+</div>
+</div></section>
+</section>
+
+<!-- Colours -->
+<section class="wpui-tabpanel" id="colours" hidden>
+<div class="wpui-page-head"><div class="wpui-page-head__text"><h2 data-fa="رنگ‌ها">Colours</h2><p data-fa="انتخابگر، کد رنگ، رنگ‌های آماده و بازگشت به پیش‌فرض.">Picker, hex code, ready colours and back to default.</p></div></div>
+<section class="wpui-card"><div class="wpui-card__head"><div><h3 data-fa="رنگ">Colour</h3><p data-fa="نوع: color">Type: color</p></div></div><div class="wpui-card__body">
+<div class="wpui-field wpui-field--row" data-setting="kit_color">
+	<label class="wpui-label" for="mytheme_kit_color"><span data-fa="یک رنگ">One colour</span><small data-fa="به‌تنهایی در هر بخش کار می‌کند.">Works alone, anywhere.</small></label>
+	<div class="wpui-control"><div class="wpui-color" data-color="" data-default="#7c3aed"><input type="color" value="#7c3aed" aria-label="One colour" data-fa-aria-label="یک رنگ"><input class="wpui-input wpui-ltr" dir="ltr" id="mytheme_kit_color" name="mytheme_kit_color" value="#7c3aed" maxlength="7" pattern="#[0-9a-fA-F]{6}"><button type="button" class="wpui-btn wpui-btn--sm wpui-btn--ghost" data-color-default hidden><span data-fa="پیش‌فرض">Default</span></button><div class="wpui-color__swatches" role="group" aria-label="Ready colours" data-fa-aria-label="رنگ‌های آماده"><button type="button" class="wpui-color__swatch" data-swatch="#14315c" aria-label="#14315c"></button><button type="button" class="wpui-color__swatch" data-swatch="#0f766e" aria-label="#0f766e"></button><button type="button" class="wpui-color__swatch" data-swatch="#1d4ed8" aria-label="#1d4ed8"></button><button type="button" class="wpui-color__swatch" data-swatch="#7c3aed" aria-label="#7c3aed"></button><button type="button" class="wpui-color__swatch" data-swatch="#be123c" aria-label="#be123c"></button><button type="button" class="wpui-color__swatch" data-swatch="#c2410c" aria-label="#c2410c"></button><button type="button" class="wpui-color__swatch" data-swatch="#334155" aria-label="#334155"></button><button type="button" class="wpui-color__swatch" data-swatch="#f6f8fb" aria-label="#f6f8fb"></button></div></div></div>
+</div>
+</div></section>
+<section class="wpui-card"><div class="wpui-card__head"><div><h3 data-fa="مجموعه رنگ با پیش‌نمایش">Colour set with preview</h3><p data-fa="هر تعداد از این چهار رنگ؛ رنگ حذف‌شده مقدار خنثی می‌گیرد.">Use any of the four; missing ones take a neutral value.</p></div></div><div class="wpui-card__body">
+<div class="wpui-field wpui-field--row" data-setting="kit_c1">
+	<label class="wpui-label" for="mytheme_kit_c1"><span data-fa="رنگ اصلی">Main colour</span></label>
+	<div class="wpui-control"><div class="wpui-color" data-color="primary" data-default="#14315c"><input type="color" value="#14315c" aria-label="Main colour" data-fa-aria-label="رنگ اصلی"><input class="wpui-input wpui-ltr" dir="ltr" id="mytheme_kit_c1" name="mytheme_kit_c1" value="#14315c" maxlength="7" pattern="#[0-9a-fA-F]{6}"><button type="button" class="wpui-btn wpui-btn--sm wpui-btn--ghost" data-color-default hidden><span data-fa="پیش‌فرض">Default</span></button><div class="wpui-color__swatches" role="group" aria-label="Ready colours" data-fa-aria-label="رنگ‌های آماده"><button type="button" class="wpui-color__swatch" data-swatch="#14315c" aria-label="#14315c"></button><button type="button" class="wpui-color__swatch" data-swatch="#0f766e" aria-label="#0f766e"></button><button type="button" class="wpui-color__swatch" data-swatch="#1d4ed8" aria-label="#1d4ed8"></button><button type="button" class="wpui-color__swatch" data-swatch="#7c3aed" aria-label="#7c3aed"></button><button type="button" class="wpui-color__swatch" data-swatch="#be123c" aria-label="#be123c"></button><button type="button" class="wpui-color__swatch" data-swatch="#c2410c" aria-label="#c2410c"></button><button type="button" class="wpui-color__swatch" data-swatch="#334155" aria-label="#334155"></button><button type="button" class="wpui-color__swatch" data-swatch="#f6f8fb" aria-label="#f6f8fb"></button></div></div></div>
+</div>
+<div class="wpui-field wpui-field--row" data-setting="kit_c2">
+	<label class="wpui-label" for="mytheme_kit_c2"><span data-fa="رنگ دکمه">Button colour</span></label>
+	<div class="wpui-control"><div class="wpui-color" data-color="accent" data-default="#0f766e"><input type="color" value="#0f766e" aria-label="Button colour" data-fa-aria-label="رنگ دکمه"><input class="wpui-input wpui-ltr" dir="ltr" id="mytheme_kit_c2" name="mytheme_kit_c2" value="#0f766e" maxlength="7" pattern="#[0-9a-fA-F]{6}"><button type="button" class="wpui-btn wpui-btn--sm wpui-btn--ghost" data-color-default hidden><span data-fa="پیش‌فرض">Default</span></button><div class="wpui-color__swatches" role="group" aria-label="Ready colours" data-fa-aria-label="رنگ‌های آماده"><button type="button" class="wpui-color__swatch" data-swatch="#14315c" aria-label="#14315c"></button><button type="button" class="wpui-color__swatch" data-swatch="#0f766e" aria-label="#0f766e"></button><button type="button" class="wpui-color__swatch" data-swatch="#1d4ed8" aria-label="#1d4ed8"></button><button type="button" class="wpui-color__swatch" data-swatch="#7c3aed" aria-label="#7c3aed"></button><button type="button" class="wpui-color__swatch" data-swatch="#be123c" aria-label="#be123c"></button><button type="button" class="wpui-color__swatch" data-swatch="#c2410c" aria-label="#c2410c"></button><button type="button" class="wpui-color__swatch" data-swatch="#334155" aria-label="#334155"></button><button type="button" class="wpui-color__swatch" data-swatch="#f6f8fb" aria-label="#f6f8fb"></button></div></div></div>
+</div>
+<div class="wpui-field wpui-field--row" data-setting="kit_c3">
+	<label class="wpui-label" for="mytheme_kit_c3"><span data-fa="پس‌زمینه">Background</span></label>
+	<div class="wpui-control"><div class="wpui-color" data-color="surface" data-default="#f6f8fb"><input type="color" value="#f6f8fb" aria-label="Background" data-fa-aria-label="پس‌زمینه"><input class="wpui-input wpui-ltr" dir="ltr" id="mytheme_kit_c3" name="mytheme_kit_c3" value="#f6f8fb" maxlength="7" pattern="#[0-9a-fA-F]{6}"><button type="button" class="wpui-btn wpui-btn--sm wpui-btn--ghost" data-color-default hidden><span data-fa="پیش‌فرض">Default</span></button><div class="wpui-color__swatches" role="group" aria-label="Ready colours" data-fa-aria-label="رنگ‌های آماده"><button type="button" class="wpui-color__swatch" data-swatch="#14315c" aria-label="#14315c"></button><button type="button" class="wpui-color__swatch" data-swatch="#0f766e" aria-label="#0f766e"></button><button type="button" class="wpui-color__swatch" data-swatch="#1d4ed8" aria-label="#1d4ed8"></button><button type="button" class="wpui-color__swatch" data-swatch="#7c3aed" aria-label="#7c3aed"></button><button type="button" class="wpui-color__swatch" data-swatch="#be123c" aria-label="#be123c"></button><button type="button" class="wpui-color__swatch" data-swatch="#c2410c" aria-label="#c2410c"></button><button type="button" class="wpui-color__swatch" data-swatch="#334155" aria-label="#334155"></button><button type="button" class="wpui-color__swatch" data-swatch="#f6f8fb" aria-label="#f6f8fb"></button></div></div></div>
+</div>
+<div class="wpui-field wpui-field--row" data-setting="kit_c4">
+	<label class="wpui-label" for="mytheme_kit_c4"><span data-fa="متن">Text</span></label>
+	<div class="wpui-control"><div class="wpui-color" data-color="text" data-default="#334155"><input type="color" value="#334155" aria-label="Text" data-fa-aria-label="متن"><input class="wpui-input wpui-ltr" dir="ltr" id="mytheme_kit_c4" name="mytheme_kit_c4" value="#334155" maxlength="7" pattern="#[0-9a-fA-F]{6}"><button type="button" class="wpui-btn wpui-btn--sm wpui-btn--ghost" data-color-default hidden><span data-fa="پیش‌فرض">Default</span></button><div class="wpui-color__swatches" role="group" aria-label="Ready colours" data-fa-aria-label="رنگ‌های آماده"><button type="button" class="wpui-color__swatch" data-swatch="#14315c" aria-label="#14315c"></button><button type="button" class="wpui-color__swatch" data-swatch="#0f766e" aria-label="#0f766e"></button><button type="button" class="wpui-color__swatch" data-swatch="#1d4ed8" aria-label="#1d4ed8"></button><button type="button" class="wpui-color__swatch" data-swatch="#7c3aed" aria-label="#7c3aed"></button><button type="button" class="wpui-color__swatch" data-swatch="#be123c" aria-label="#be123c"></button><button type="button" class="wpui-color__swatch" data-swatch="#c2410c" aria-label="#c2410c"></button><button type="button" class="wpui-color__swatch" data-swatch="#334155" aria-label="#334155"></button><button type="button" class="wpui-color__swatch" data-swatch="#f6f8fb" aria-label="#f6f8fb"></button></div></div></div>
+</div>
+<div class="wpui-field"><div class="wpui-swatch-preview" aria-hidden="true"><div class="wpui-swatch-preview__bar"><span data-fa="سایت شما">Your site</span><span data-fa="منو">Menu</span></div><div class="wpui-swatch-preview__body"><strong data-fa="یک عنوان در سایت شما">A heading on your site</strong><p data-fa="متن سایت روی پس‌زمینه این‌طور دیده می‌شود.">This is how body text looks on your background.</p><span class="wpui-swatch-preview__btn" data-fa="تماس با ما">Contact us</span></div></div><div class="wpui-contrast"><span class="wpui-badge" data-contrast="text"><span data-fa="متن">Text</span>&nbsp;<b dir="ltr"></b></span><span class="wpui-badge" data-contrast="heading"><span data-fa="عنوان">Heading</span>&nbsp;<b dir="ltr"></b></span><span class="wpui-badge" data-contrast="button"><span data-fa="دکمه">Button</span>&nbsp;<b dir="ltr"></b></span></div></div>
+</div></section>
+</section>
+
+<!-- Texts and numbers -->
+<section class="wpui-tabpanel" id="texts" hidden>
+<div class="wpui-page-head"><div class="wpui-page-head__text"><h2 data-fa="متن و عدد">Texts and numbers</h2><p data-fa="یک‌خطی، چندخطی، لینک و عدد.">One line, several lines, links and numbers.</p></div></div>
+<section class="wpui-card"><div class="wpui-card__head"><div><h3 data-fa="متن">Text</h3><p data-fa="نوع‌ها: text، textarea، url، email، tel، int">Types: text, textarea, url, email, tel, int</p></div></div><div class="wpui-card__body">
+<div class="wpui-field wpui-field--row" data-setting="kit_text">
+	<label class="wpui-label" for="mytheme_kit_text"><span data-fa="یک خط">One line</span><small data-fa="همراه راهنما.">With help text.</small></label>
+	<div class="wpui-control"><input class="wpui-input" type="text" id="mytheme_kit_text" name="mytheme_kit_text" value="Sample" data-fa-value="نمونه"></div>
+</div>
+<div class="wpui-field wpui-field--row" data-setting="kit_area">
+	<label class="wpui-label" for="mytheme_kit_area"><span data-fa="چند خط">Several lines</span></label>
+	<div class="wpui-control"><textarea class="wpui-textarea" rows="3" id="mytheme_kit_area" name="mytheme_kit_area" data-fa-value="متن نمونه">Sample text</textarea></div>
+</div>
+<div class="wpui-field wpui-field--row" data-setting="kit_url">
+	<label class="wpui-label" for="mytheme_kit_url"><span data-fa="لینک">Link</span></label>
+	<div class="wpui-control"><input class="wpui-input wpui-input--md wpui-ltr" dir="ltr" type="url" id="mytheme_kit_url" name="mytheme_kit_url" value="https://example.com"></div>
+</div>
+<div class="wpui-field wpui-field--row" data-setting="kit_email">
+	<label class="wpui-label" for="mytheme_kit_email"><span data-fa="ایمیل">Email</span></label>
+	<div class="wpui-control"><input class="wpui-input wpui-input--md wpui-ltr" dir="ltr" type="email" id="mytheme_kit_email" name="mytheme_kit_email" value="hello@example.com"></div>
+</div>
+<div class="wpui-field wpui-field--row" data-setting="kit_int">
+	<label class="wpui-label" for="mytheme_kit_int"><span data-fa="عدد">Number</span></label>
+	<div class="wpui-control"><div class="wpui-input-group wpui-input-group--sm"><input class="wpui-input" type="number" min="1" max="24" id="mytheme_kit_int" name="mytheme_kit_int" value="9"><span class="wpui-input-group__addon" data-fa="مورد">items</span></div></div>
+</div>
+<div class="wpui-field wpui-field--row" data-setting="kit_bad">
+	<label class="wpui-label" for="mytheme_kit_bad"><span data-fa="با خطا">With an error</span></label>
+	<div class="wpui-control"><input class="wpui-input" id="mytheme_kit_bad" name="mytheme_kit_bad" value="abc" aria-invalid="true" aria-describedby="kit-bad-e"><p id=kit-bad-e class="wpui-error-text" data-fa="ایمیل را کامل وارد کنید.">Enter a full email address.</p></div>
+</div>
+</div></section>
+</section>
+
+<!-- Choices -->
+<section class="wpui-tabpanel" id="choices" hidden>
+<div class="wpui-page-head"><div class="wpui-page-head__text"><h2 data-fa="انتخاب‌ها">Choices</h2><p data-fa="بر اساس تعداد گزینه‌ها انتخاب کنید.">Pick by the number of options.</p></div></div>
+<section class="wpui-card"><div class="wpui-card__head"><div><h3 data-fa="یک انتخاب">One choice</h3><p data-fa="نوع: select. دو تا چهار گزینهٔ کوتاه: دکمه. بیشتر: فهرست.">Type: select. Two to four short options: buttons. More: a list.</p></div></div><div class="wpui-card__body">
+<div class="wpui-field wpui-field--row" data-setting="kit_seg">
+	<span class="wpui-label" id="mytheme_kit_seg-l"><span data-fa="دکمه‌ای">Buttons</span></span>
+	<div class="wpui-control"><div class="wpui-segmented" role="radiogroup" aria-labelledby="mytheme_kit_seg-l"><input type="radio" name="mytheme_kit_seg" id="kit-start" value="start"><label for="kit-start" data-fa="ابتدا">Start</label><input type="radio" name="mytheme_kit_seg" id="kit-center" value="center" checked><label for="kit-center" data-fa="وسط">Centre</label><input type="radio" name="mytheme_kit_seg" id="kit-end" value="end"><label for="kit-end" data-fa="انتها">End</label></div></div>
+</div>
+<div class="wpui-field wpui-field--row" data-setting="kit_select">
+	<label class="wpui-label" for="mytheme_kit_select"><span data-fa="فهرست">List</span></label>
+	<div class="wpui-control"><select class="wpui-select wpui-input--md" id="mytheme_kit_select" name="mytheme_kit_select"><option value="" data-fa="انتخاب برگه">Choose a page</option><option value="about" data-fa="درباره ما">About</option><option value="contact" data-fa="تماس با ما">Contact</option><option value="services" data-fa="خدمات">Services</option></select></div>
+</div>
+</div></section>
+<section class="wpui-card"><div class="wpui-card__head"><div><h3 data-fa="چند انتخاب">Several choices</h3><p data-fa="نوع: آرایه‌ای از گزینه‌ها">Type: array of choices</p></div></div><div class="wpui-card__body">
+<div class="wpui-field wpui-field--row" data-setting="kit_multi">
+	<label class="wpui-label" for="mytheme_kit_multi"><span data-fa="برگه‌ها">Pages</span></label>
+	<div class="wpui-control"><input type="hidden" name="mytheme_kit_multi" value=""><select class="wpui-multiselect" id="mytheme_kit_multi" name="mytheme_kit_multi[]" multiple data-placeholder="Choose pages" data-fa-data-placeholder="انتخاب برگه‌ها"><option value="about" selected data-fa="درباره ما">About</option><option value="contact" data-fa="تماس با ما">Contact</option><option value="services" selected data-fa="خدمات">Services</option></select></div>
+</div>
+</div></section>
+</section>
+
+<!-- Images -->
+<section class="wpui-tabpanel" id="media" hidden>
+<div class="wpui-page-head"><div class="wpui-page-head__text"><h2 data-fa="تصویرها">Images</h2><p data-fa="از کتابخانهٔ رسانه.">Chosen from the Media Library.</p></div></div>
+<section class="wpui-card"><div class="wpui-card__head"><div><h3 data-fa="تصویر">Image</h3><p data-fa="نوع: image">Type: image</p></div></div><div class="wpui-card__body">
+<div class="wpui-field wpui-field--row" data-setting="kit_img">
+	<label class="wpui-label" for="mytheme_kit_img"><span data-fa="تصویر">Image</span></label>
+	<div class="wpui-control"><div class="wpui-media"><input type="hidden" name="mytheme_kit_img" value=""><div class="wpui-media__box" data-fa="بدون تصویر">No image</div><button type="button" class="wpui-btn wpui-btn--sm" id="mytheme_kit_img" data-media-choose><span data-fa="انتخاب تصویر">Choose image</span></button><button type="button" class="wpui-btn wpui-btn--sm wpui-btn--ghost" data-media-remove hidden><span data-fa="حذف">Remove</span></button></div></div>
+</div>
+<div class="wpui-field wpui-field--row" data-setting="kit_img_dark">
+	<label class="wpui-label" for="mytheme_kit_img_dark"><span data-fa="تصویر روی تیره">Image on dark</span><small data-fa="پیش‌نمایش روی کادر تیره.">Preview on a dark box.</small></label>
+	<div class="wpui-control"><div class="wpui-media is-on-dark"><input type="hidden" name="mytheme_kit_img_dark" value=""><div class="wpui-media__box" data-fa="بدون تصویر">No image</div><button type="button" class="wpui-btn wpui-btn--sm" id="mytheme_kit_img_dark" data-media-choose><span data-fa="انتخاب تصویر">Choose image</span></button><button type="button" class="wpui-btn wpui-btn--sm wpui-btn--ghost" data-media-remove hidden><span data-fa="حذف">Remove</span></button></div></div>
+</div>
+</div></section>
+</section>
+
+<!-- Repeating rows -->
+<section class="wpui-tabpanel" id="lists" hidden>
+<div class="wpui-page-head"><div class="wpui-page-head__text"><h2 data-fa="ردیف‌های تکرارشونده">Repeating rows</h2><p data-fa="افزودن، ترتیب و حذف.">Add, order and remove.</p></div></div>
+<section class="wpui-card"><div class="wpui-card__head"><div><h3 data-fa="ردیف‌ها">Repeater</h3><p data-fa="نوع: array">Type: array</p></div></div><div class="wpui-card__body">
+<div class="wpui-field wpui-field--row" data-setting="kit_rep1">
+	<span class="wpui-label" id="mytheme_kit_rep1-l"><span data-fa="یک ستون">One column</span></span>
+	<div class="wpui-control"><div class="wpui-repeater" role="group" aria-labelledby="mytheme_kit_rep1-l"><input type="hidden" name="mytheme_kit_rep1" value=""><ul class="wpui-repeater__list"><li class="wpui-repeater__row"><div class="wpui-repeater__fields"><input class="wpui-input" name="mytheme_kit_rep1[0][text]" value="First" data-fa-value="اول" placeholder="Text" data-fa-placeholder="متن" aria-label="Text" data-fa-aria-label="متن"></div><div class="wpui-repeater__tools"><button type="button" class="wpui-btn wpui-btn--icon wpui-btn--ghost" data-row="up" aria-label="Move up" data-fa-aria-label="انتقال به بالا"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><button type="button" class="wpui-btn wpui-btn--icon wpui-btn--ghost" data-row="down" aria-label="Move down" data-fa-aria-label="انتقال به پایین"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" class="wpui-btn wpui-btn--icon wpui-btn--ghost" data-row="remove" aria-label="Remove" data-fa-aria-label="حذف"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></li><li class="wpui-repeater__row"><div class="wpui-repeater__fields"><input class="wpui-input" name="mytheme_kit_rep1[1][text]" value="Second" data-fa-value="دوم" placeholder="Text" data-fa-placeholder="متن" aria-label="Text" data-fa-aria-label="متن"></div><div class="wpui-repeater__tools"><button type="button" class="wpui-btn wpui-btn--icon wpui-btn--ghost" data-row="up" aria-label="Move up" data-fa-aria-label="انتقال به بالا"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><button type="button" class="wpui-btn wpui-btn--icon wpui-btn--ghost" data-row="down" aria-label="Move down" data-fa-aria-label="انتقال به پایین"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" class="wpui-btn wpui-btn--icon wpui-btn--ghost" data-row="remove" aria-label="Remove" data-fa-aria-label="حذف"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></li></ul><div class="wpui-repeater__empty" data-fa="هنوز موردی نیست.">Nothing here yet.</div><template><li class="wpui-repeater__row"><div class="wpui-repeater__fields"><input class="wpui-input" name="mytheme_kit_rep1[__i__][text]" value="" data-fa-value="" placeholder="Text" data-fa-placeholder="متن" aria-label="Text" data-fa-aria-label="متن"></div><div class="wpui-repeater__tools"><button type="button" class="wpui-btn wpui-btn--icon wpui-btn--ghost" data-row="up" aria-label="Move up" data-fa-aria-label="انتقال به بالا"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><button type="button" class="wpui-btn wpui-btn--icon wpui-btn--ghost" data-row="down" aria-label="Move down" data-fa-aria-label="انتقال به پایین"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" class="wpui-btn wpui-btn--icon wpui-btn--ghost" data-row="remove" aria-label="Remove" data-fa-aria-label="حذف"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></li></template><div><button type="button" class="wpui-btn wpui-btn--sm" data-row="add"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-fa="افزودن">Add</span></button></div></div></div>
+</div>
+<div class="wpui-field wpui-field--row" data-setting="kit_rep2">
+	<span class="wpui-label" id="mytheme_kit_rep2-l"><span data-fa="دو ستون">Two columns</span></span>
+	<div class="wpui-control"><div class="wpui-repeater" role="group" aria-labelledby="mytheme_kit_rep2-l"><input type="hidden" name="mytheme_kit_rep2" value=""><ul class="wpui-repeater__list"><li class="wpui-repeater__row"><div class="wpui-repeater__fields"><input class="wpui-input" name="mytheme_kit_rep2[0][label]" value="Example" data-fa-value="نمونه" placeholder="Label" data-fa-placeholder="عنوان" aria-label="Label" data-fa-aria-label="عنوان"><input class="wpui-input wpui-ltr" dir=ltr name="mytheme_kit_rep2[0][url]" value="https://example.com" data-fa-value="https://example.com" placeholder="Link" data-fa-placeholder="لینک" aria-label="Link" data-fa-aria-label="لینک"></div><div class="wpui-repeater__tools"><button type="button" class="wpui-btn wpui-btn--icon wpui-btn--ghost" data-row="up" aria-label="Move up" data-fa-aria-label="انتقال به بالا"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><button type="button" class="wpui-btn wpui-btn--icon wpui-btn--ghost" data-row="down" aria-label="Move down" data-fa-aria-label="انتقال به پایین"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" class="wpui-btn wpui-btn--icon wpui-btn--ghost" data-row="remove" aria-label="Remove" data-fa-aria-label="حذف"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></li></ul><div class="wpui-repeater__empty" data-fa="هنوز موردی نیست.">Nothing here yet.</div><template><li class="wpui-repeater__row"><div class="wpui-repeater__fields"><input class="wpui-input" name="mytheme_kit_rep2[__i__][label]" value="" data-fa-value="" placeholder="Label" data-fa-placeholder="عنوان" aria-label="Label" data-fa-aria-label="عنوان"><input class="wpui-input wpui-ltr" dir=ltr name="mytheme_kit_rep2[__i__][url]" value="" data-fa-value="" placeholder="Link" data-fa-placeholder="لینک" aria-label="Link" data-fa-aria-label="لینک"></div><div class="wpui-repeater__tools"><button type="button" class="wpui-btn wpui-btn--icon wpui-btn--ghost" data-row="up" aria-label="Move up" data-fa-aria-label="انتقال به بالا"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><button type="button" class="wpui-btn wpui-btn--icon wpui-btn--ghost" data-row="down" aria-label="Move down" data-fa-aria-label="انتقال به پایین"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" class="wpui-btn wpui-btn--icon wpui-btn--ghost" data-row="remove" aria-label="Remove" data-fa-aria-label="حذف"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></li></template><div><button type="button" class="wpui-btn wpui-btn--sm" data-row="add"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-fa="افزودن">Add</span></button></div></div></div>
+</div>
+<div class="wpui-field wpui-field--row" data-setting="kit_rep3">
+	<span class="wpui-label" id="mytheme_kit_rep3-l"><span data-fa="خالی">Empty</span></span>
+	<div class="wpui-control"><div class="wpui-repeater" role="group" aria-labelledby="mytheme_kit_rep3-l"><input type="hidden" name="mytheme_kit_rep3" value=""><ul class="wpui-repeater__list"></ul><div class="wpui-repeater__empty" data-fa="هنوز موردی نیست.">Nothing here yet.</div><template><li class="wpui-repeater__row"><div class="wpui-repeater__fields"><input class="wpui-input" name="mytheme_kit_rep3[__i__][text]" value="" data-fa-value="" placeholder="Text" data-fa-placeholder="متن" aria-label="Text" data-fa-aria-label="متن"></div><div class="wpui-repeater__tools"><button type="button" class="wpui-btn wpui-btn--icon wpui-btn--ghost" data-row="up" aria-label="Move up" data-fa-aria-label="انتقال به بالا"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><button type="button" class="wpui-btn wpui-btn--icon wpui-btn--ghost" data-row="down" aria-label="Move down" data-fa-aria-label="انتقال به پایین"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" class="wpui-btn wpui-btn--icon wpui-btn--ghost" data-row="remove" aria-label="Remove" data-fa-aria-label="حذف"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></li></template><div><button type="button" class="wpui-btn wpui-btn--sm" data-row="add"><svg class="wpui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-fa="افزودن">Add</span></button></div></div></div>
+</div>
+</div></section>
+</section>
+
+<!-- Messages -->
+<section class="wpui-tabpanel" id="messages" hidden>
+<div class="wpui-page-head"><div class="wpui-page-head__text"><h2 data-fa="پیام‌ها">Messages</h2><p data-fa="وضعیت، اعلان و نشان.">Status, notices and badges.</p></div></div>
+<section class="wpui-card"><div class="wpui-card__head"><div><h3 data-fa="اعلان‌ها">Notices</h3></div></div><div class="wpui-card__body">
+<div class="wpui-notice wpui-notice--success"><p data-fa="ذخیره شد.">Saved.</p></div>
+<div class="wpui-notice wpui-notice--warning"><p data-fa="موردی نیاز به توجه دارد.">Something needs attention.</p></div>
+<div class="wpui-notice wpui-notice--error"><p data-fa="ذخیره نشد. دوباره تلاش کنید.">Could not save. Try again.</p></div>
+</div></section>
+<section class="wpui-card"><div class="wpui-card__head"><div><h3 data-fa="نشان‌ها">Badges</h3></div></div><div class="wpui-card__body">
+<div class="wpui-contrast"><span class="wpui-badge wpui-badge--success" data-fa="کامل">Done</span><span class="wpui-badge wpui-badge--warning" data-fa="لازم است">Needed</span><span class="wpui-badge wpui-badge--danger" data-fa="خطا">Error</span><span class="wpui-badge wpui-badge--info" data-fa="اطلاع">Info</span></div>
+</div></section>
+</section>
+<div class="wpui-savebar" hidden><span class="wpui-savebar__text"><span data-fa="تغییرات ذخیره نشده">Unsaved changes</span></span><button type="reset" class="wpui-btn wpui-btn--ghost"><span data-fa="لغو">Discard</span></button><button type="submit" class="wpui-btn wpui-btn--primary"><span data-fa="ذخیرهٔ تغییرات">Save changes</span></button></div>
+</form>
+</div>
+</div>
+</div>
+</div>
+<!-- ===== End of the settings page callback ===== -->
+
+</main>
+</div>
+<script src="preview.js"></script><!-- preview only -->
+<script src="wpui.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>

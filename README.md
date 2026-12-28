@@ -4,17 +4,14 @@ A curated collection of AI agent skills for building secure, high-performance, E
 
 ## Structure
 
-- [`wordpress-theme-development/`](./wordpress-theme-development/SKILL.md) — **WordPress MCP-Ready Theme Architect**:
-  - Block Themes (FSE / `theme.json` v3) & Hybrid Themes without Elementor
-  - MCP-ready REST metafields (single source of truth, Block Bindings, diff-safe metaboxes)
-  - Strict security & automated security checks (WPCS, PHPStan, REST auth, XSS/CSRF tests)
-  - Rank Math & Yoast SEO hand-off
-  - WPML multilingual (`wpml-config.xml`) & RTL support
-  - WooCommerce & Cart/Checkout Blocks standards
-  - LiteSpeed Cache compatibility & Core Web Vitals optimization
-  - Media Library (`wp-content/uploads/`) enforcement
-  - Portable Theme & Page JSON Export/Import with automatic `uploads/` media remapping
-  - WordPress Playground testing (`@wp-playground/cli` & `blueprint.json`)
+- [`wordpress-theme-development/`](./wordpress-theme-development/SKILL.md) — **WordPress Custom Theme** (skill name `wordpress-custom-theme`):
+  - A new site from scratch, or a rebuild that keeps URLs, content, SEO, forms and orders
+  - Read-only audit, approved HTML prototype, approval gates and rollback
+  - Every visible text editable; a ready settings panel and field engine, open to REST and MCP
+  - HTML5 markup, Rank Math hand-off, `noindex, follow` on paged archives
+  - Custom-coded forms with security tests, WooCommerce, multilingual & RTL
+  - LiteSpeed Cache, speed budgets, scripts for checks and before/after comparison
+  - [Changelog](./wordpress-theme-development/CHANGELOG.md), MIT license
 - [`wordpress-plugin-development/`](./wordpress-plugin-development/SKILL.md) — **WordPress Plugin Development** (skill name `wp-plugin-development`):
   - Three modes: a new plugin from scratch, a rewrite that keeps data and public names, an assessment of code quality and security that changes nothing
   - Also small changes and step-by-step upgrades of old plugins
