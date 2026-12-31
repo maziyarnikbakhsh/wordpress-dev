@@ -62,10 +62,10 @@ The same by hand, in the plugin's repository, into a `release/` folder that Git 
 
 ```bash
 mkdir -p release
-git archive --format=zip --prefix=smart-orders/ -o release/smart-orders-1.2.0.zip v1.2.0
-unzip -l release/smart-orders-1.2.0.zip
-unzip -p release/smart-orders-1.2.0.zip smart-orders/smart-orders.php | grep -m1 "Version:"
-sha256sum release/smart-orders-1.2.0.zip
+git archive --format=zip --prefix=smart-nik-orders/ -o release/smart-nik-orders-1.2.0.zip v1.2.0
+unzip -l release/smart-nik-orders-1.2.0.zip
+unzip -p release/smart-nik-orders-1.2.0.zip smart-nik-orders/smart-nik-orders.php | grep -m1 "Version:"
+sha256sum release/smart-nik-orders-1.2.0.zip
 ```
 
 `git archive` takes only committed files of that tag, so an old or unsaved file cannot slip in. Built assets that are not in Git (after `npm run build`) are missing from it: commit them, or build the zip with the project's script.
@@ -82,7 +82,7 @@ A zip once shipped the previous, vulnerable version, and another one lacked `uni
 GitHub Release, after the user's yes:
 
 ```bash
-gh release create v1.2.0 release/smart-orders-1.2.0.zip --verify-tag --title "Smart Orders 1.2.0" --notes-file release/notes-1.2.0.md
+gh release create v1.2.0 release/smart-nik-orders-1.2.0.zip --verify-tag --title "Smart Nik Orders 1.2.0" --notes-file release/notes-1.2.0.md
 ```
 
 Without `gh`: repository → Releases → Draft a new release → choose the tag → attach the zip.
@@ -98,15 +98,15 @@ Default for Smart Nik plugins. Ask for client plugins. Not allowed on WordPress.
 ```php
 require_once __DIR__ . '/lib/update-client/loader.php';
 smartwp_uc_register( array(
-	'slug'       => 'smart-orders',
+	'slug'       => 'smart-nik-orders',
 	'file'       => __FILE__,
 	'server'     => 'https://<update server>',
 	'public_key' => '<public key>',
-	'prefix'     => 'smart_orders',
+	'prefix'     => 'smartnik_orders',
 ) );
 ```
 
-4. Settings page: `SmartWP_Update_Client::panel( 'smart-orders' )`. `uninstall.php`: load the same loader and call `smartwp_uc_uninstall( 'smart-orders' )`.
+4. Settings page: `SmartWP_Update_Client::panel( 'smart-nik-orders' )`. `uninstall.php`: load the same loader and call `smartwp_uc_uninstall( 'smart-nik-orders' )`.
 
 - Server address and public key: take them from another released plugin or ask. Never invent them.
 - The client checks SHA-256 and an Ed25519 signature before installing. Do not weaken or skip that. **The private key stays off the server, out of the plugin, Git and the chat**; the owner signs.

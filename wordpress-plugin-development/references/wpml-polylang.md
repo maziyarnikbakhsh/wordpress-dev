@@ -34,7 +34,7 @@ In the plugin's root folder. Polylang reads the same file.
 		<custom-field action="ignore">_smart_offer_views</custom-field>
 	</custom-fields>
 	<admin-texts>
-		<key name="smart_orders_settings">
+		<key name="smartnik_orders_settings">
 			<key name="message" />
 			<key name="terms_page" type="post-ids" sub-type="page" />
 		</key>
@@ -75,12 +75,12 @@ final class Language {
 
 	/** Call when the text is saved. */
 	public static function register_text( string $name, string $value ): void {
-		do_action( 'wpml_register_single_string', 'smart-orders', $name, $value );
+		do_action( 'wpml_register_single_string', 'smart-nik-orders', $name, $value );
 	}
 
 	/** Call when the text is shown. */
 	public static function translate( string $name, string $value, ?string $language = null ): string {
-		return (string) apply_filters( 'wpml_translate_single_string', $value, 'smart-orders', $name, $language );
+		return (string) apply_filters( 'wpml_translate_single_string', $value, 'smart-nik-orders', $name, $language );
 	}
 }
 ```

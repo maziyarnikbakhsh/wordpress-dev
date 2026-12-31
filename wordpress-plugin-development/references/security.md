@@ -14,13 +14,13 @@ AJAX actions, REST routes, `admin_post_*`, forms, shortcode attributes, block at
 
 ```php
 public static function delete_entry(): void {
-	check_ajax_referer( 'smart_orders_delete_entry' );
+	check_ajax_referer( 'smartnik_orders_delete_entry' );
 	if ( ! current_user_can( 'manage_woocommerce' ) ) {
-		wp_send_json_error( array( 'message' => __( 'You are not allowed to do this.', 'smart-orders' ) ), 403 );
+		wp_send_json_error( array( 'message' => __( 'You are not allowed to do this.', 'smart-nik-orders' ) ), 403 );
 	}
 	$id = absint( $_POST['id'] ?? 0 );
 	if ( ! $id || ! Entries::delete( $id ) ) {
-		wp_send_json_error( array( 'message' => __( 'The entry was not found.', 'smart-orders' ) ), 404 );
+		wp_send_json_error( array( 'message' => __( 'The entry was not found.', 'smart-nik-orders' ) ), 404 );
 	}
 	wp_send_json_success();
 }

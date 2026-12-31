@@ -3,8 +3,8 @@
 For a new plugin, or when moving an old one in steps. An existing plugin keeps its own layout unless the user asks for a refactor.
 
 ```text
-smart-orders/
-├─ smart-orders.php      header, constants, autoloader, lifecycle hooks, boot; nothing else
+smart-nik-orders/
+├─ smart-nik-orders.php      header, constants, autoloader, lifecycle hooks, boot; nothing else
 ├─ uninstall.php
 ├─ wpml-config.xml       only with translatable options, meta, types or blocks
 ├─ readme.txt            only for WordPress.org
@@ -36,7 +36,7 @@ smart-orders/
 ```php
 <?php
 /**
- * Plugin Name:       Smart Orders
+ * Plugin Name:       Smart Nik Orders
  * Description:       One plain sentence.
  * Version:           1.0.0
  * Requires at least: 6.5
@@ -46,11 +46,11 @@ smart-orders/
  * Author URI:        <developer's website>
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       smart-orders
+ * Text Domain:       smart-nik-orders
  * Domain Path:       /languages
  */
 
-namespace SmartOrders;
+namespace SmartNik\Orders;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -67,13 +67,13 @@ add_action( 'plugins_loaded', array( Plugin::class, 'boot' ) );
 `Requires Plugins` (WordPress 6.5+) only when the plugin is useless without the other one. It stops activation, but not a missing or broken dependency later, so `boot()` still checks `class_exists( 'WooCommerce' )`. For optional integrations, check at run time and leave the header out.
 
 ```php
-// src/autoload.php: SmartOrders\Support\Language => src/Support/Language.php
+// src/autoload.php: SmartNik\Orders\Support\Language => src/Support/Language.php
 spl_autoload_register(
 	static function ( $class_name ) {
-		if ( ! str_starts_with( $class_name, 'SmartOrders\\' ) ) {
+		if ( ! str_starts_with( $class_name, 'SmartNik\Orders\\' ) ) {
 			return;
 		}
-		$file = __DIR__ . '/' . str_replace( '\\', '/', substr( $class_name, strlen( 'SmartOrders\\' ) ) ) . '.php';
+		$file = __DIR__ . '/' . str_replace( '\\', '/', substr( $class_name, strlen( 'SmartNik\Orders\\' ) ) ) . '.php';
 		if ( is_readable( $file ) ) {
 			require_once $file;
 		}

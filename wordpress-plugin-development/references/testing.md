@@ -65,7 +65,7 @@ With `WP_DEBUG_LOG` on and an empty log at the end:
 
 ```xml
 <?xml version="1.0"?>
-<ruleset name="Smart Orders">
+<ruleset name="Smart Nik Orders">
 	<file>.</file>
 	<exclude-pattern>/(vendor|node_modules|dist|lib)/*</exclude-pattern>
 	<arg name="extensions" value="php"/>

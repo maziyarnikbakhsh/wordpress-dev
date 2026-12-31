@@ -12,7 +12,7 @@ Only for sites used in Iran. Each point is a separate, optional part of the plug
 
 ```php
 $sent = apply_filters( 'smartnik_sms_send', null, array(
-	'app'     => 'smart-orders',
+	'app'     => 'smart-nik-orders',
 	'message' => 'reset',
 	'phone'   => $phone,
 	'code'    => $code,

@@ -1,5 +1,5 @@
 {
-	"smart-nik": { "slugStart": "smart-", "prefixStart": "", "namespaceStart": "", "uiKit": true, "smartwp": true },
-	"azarpixel": { "slugStart": "apx-", "prefixStart": "apx_", "namespaceStart": "AzarPixel\\", "uiKit": false, "smartwp": false },
-	"client": { "slugStart": "", "prefixStart": "", "namespaceStart": "", "uiKit": false, "smartwp": false }
+	"smart-nik": { "nameStart": "Smart Nik ", "slugStart": "smart-nik-", "prefixStart": "smartnik_", "namespaceStart": "SmartNik\\", "uiKit": true, "smartwp": true },
+	"azarpixel": { "nameStart": "", "slugStart": "apx-", "prefixStart": "apx_", "namespaceStart": "AzarPixel\\", "uiKit": false, "smartwp": false },
+	"client": { "nameStart": "", "slugStart": "", "prefixStart": "", "namespaceStart": "", "uiKit": false, "smartwp": false }
 }

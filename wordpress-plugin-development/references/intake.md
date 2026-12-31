@@ -23,7 +23,7 @@ Ask in the user's language, all in one round, each with a recommended answer, so
 
 1. **Goal:** what must be possible afterwards that is not possible now? One sentence, and one thing that is out of scope.
 2. **Users:** who uses it: administrators, shop managers, customers, visitors? This decides the capabilities.
-3. **Brand:** Smart Nik, AzarPixel or a client (table below)?
+3. **Brand:** Nik Marketing (its plugins are called "Smart Nik …"), AzarPixel or a client (table below)? Recommend Nik Marketing.
 4. **Languages:** one language, WPML or Polylang? Which texts does the owner type and need translated?
 5. **WooCommerce:** not needed, optional or required? Does it touch orders, checkout, prices, payment, shipping or emails?
 6. **Data:** what is stored, is it personal, how long is it kept?
@@ -33,16 +33,17 @@ Then write a short plan and wait for the go: screens, entry points (routes, AJAX
 
 ## Brand profiles
 
-| | Smart Nik (default) | AzarPixel | Client |
+| | Nik Marketing (default) | AzarPixel | Client |
 | --- | --- | --- | --- |
+| Plugin name | `Smart Nik <Name>` | free | free |
 | Author and website | ask, first question | ask, first question | ask, first question |
-| Slug, text domain | `smart-<name>` | `apx-<name>` | `<client>-<name>` |
-| Prefix (options, hooks, tables) | `smart_<name>_` or a unique short one | `apx_<name>_` | `<client>_<name>_` |
-| Namespace | `Smart<Name>\` | `AzarPixel\<Name>\` | `<Client>\<Name>\` |
+| Slug, text domain | `smart-nik-<name>` | `apx-<name>` | `<client>-<name>` |
+| Prefix (options, hooks, tables) | `smartnik_<name>_` | `apx_<name>_` | `<client>_<name>_` |
+| Namespace | `SmartNik\<Name>\` | `AzarPixel\<Name>\` | `<Client>\<Name>\` |
 | Admin design | Smart Nik UI kit (`ui-kit.md`) | neutral kit (`components.md`) | core screens, or the neutral kit |
 | Updates | SmartWP | ask | ask |
 
-An existing plugin keeps its own names, whatever this table says. Prefixes have at least four characters and never start with `wp_`, `wordpress_` or `woocommerce_`.
+An existing plugin keeps its own names, whatever this table says: `smart-speed` does not become `smart-nik-speed`. Prefixes have at least four characters and never start with `wp_`, `wordpress_` or `woocommerce_`.
 
 ## Lowest versions
 

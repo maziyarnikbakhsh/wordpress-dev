@@ -2,10 +2,10 @@
 /**
  * Creates a new plugin from assets/plugin-template.
  *
- *   node scaffold_plugin.mjs <parent-dir> --name "Smart Orders" [options]
+ *   node scaffold_plugin.mjs <parent-dir> --name "Smart Nik Orders" [options]
  *
  *   --author, --author-uri               the developer's name and website: ask the user, there is no default (references/intake.md)
- *   --brand smart-nik|azarpixel|client   defaults for slug and prefix (assets/brands.json; default smart-nik)
+ *   --brand smart-nik|azarpixel|client   name, slug, prefix and namespace start (assets/brands.json; default smart-nik, the brand of Nik Marketing)
  *   --slug, --prefix, --namespace        derived from the name when left out; prefix is lower_snake, 4+ letters
  *   --description
  *   --with woocommerce,rest,table,privacy,wporg   privacy needs table
@@ -35,7 +35,10 @@ if (!parent || !opt.name) fail('Usage: node scaffold_plugin.mjs <parent-dir> --n
 
 const brands = JSON.parse(readFileSync(join(assets, 'brands.json'), 'utf8'));
 const brand = brands[opt.brand || 'smart-nik'] || fail(`Unknown brand. Known: ${Object.keys(brands).join(', ')}`);
-const words = opt.name.replace(/[^A-Za-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+// "Orders", "Smart Orders" and "Smart Nik Orders" all become "Smart Nik Orders".
+const ownName = brand.nameStart ? opt.name.trim().replace(/^smart(?:[\s-]*nik)?[\s-]+/i, '') : opt.name;
+if (brand.nameStart) opt.name = brand.nameStart + ownName;
+const words = ownName.replace(/[^A-Za-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
 if (!words.length && !opt.slug) fail('The name has no Latin letters: pass --slug, --prefix and --namespace.');
 const startWith = (start, value) => (value.startsWith(start) ? value : start + value);
 const slug = opt.slug || startWith(brand.slugStart, words.join('-').toLowerCase());
@@ -108,7 +111,7 @@ for (const part of ['base', 'rest', 'table', 'privacy', 'wporg']) {
 }
 if (opt.smartwp) cpSync(opt.smartwp, join(target, 'lib', 'update-client'), { recursive: true });
 
-console.log(JSON.stringify({ target, slug, prefix: `${prefix}_`, namespace, features: [...features] }, null, 2));
+console.log(JSON.stringify({ target, name: opt.name, slug, prefix: `${prefix}_`, namespace, features: [...features] }, null, 2));
 if (!opt.author) console.log('No developer name: ask the user, then replace AUTHOR NEEDED in the main file.');
 if (!opt['author-uri']) console.log('No developer website: ask the user, then add an Author URI line to the main file.');
 console.log('Next: replace the example setting, route and table with the real ones, then run translate.mjs and check_plugin.mjs.');

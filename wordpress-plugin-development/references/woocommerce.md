@@ -50,10 +50,10 @@ add_action( 'add_meta_boxes', static function () {
 	$screen = \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled()
 		? wc_get_page_screen_id( 'shop-order' )
 		: 'shop_order';
-	add_meta_box( 'smart-orders', __( 'Smart Orders', 'smart-orders' ), 'smart_orders_box', $screen, 'side' );
+	add_meta_box( 'smart-nik-orders', __( 'Smart Nik Orders', 'smart-nik-orders' ), 'smartnik_orders_box', $screen, 'side' );
 } );
 
-function smart_orders_box( $post_or_order ) {
+function smartnik_orders_box( $post_or_order ) {
 	$order = $post_or_order instanceof WP_Post ? wc_get_order( $post_or_order->ID ) : $post_or_order;
 	// Only $order from here on.
 }
@@ -95,8 +95,8 @@ add_action( 'woocommerce_init', static function () {
 	}
 	woocommerce_register_additional_checkout_field(
 		array(
-			'id'       => 'smart-orders/gift-message',
-			'label'    => __( 'Gift message', 'smart-orders' ),
+			'id'       => 'smart-nik-orders/gift-message',
+			'label'    => __( 'Gift message', 'smart-nik-orders' ),
 			'location' => 'order', // Or "contact" and "address", which are saved to the customer too.
 			'type'     => 'text',  // Or "select", "checkbox", "date".
 		)

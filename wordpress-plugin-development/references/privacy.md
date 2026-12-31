@@ -11,8 +11,8 @@ Required when the plugin stores anything about a person: name, email, phone, IP 
 
 ```php
 add_filter( 'wp_privacy_personal_data_exporters', static function ( array $exporters ): array {
-	$exporters['smart-orders'] = array(
-		'exporter_friendly_name' => __( 'Smart Orders', 'smart-orders' ),
+	$exporters['smart-nik-orders'] = array(
+		'exporter_friendly_name' => __( 'Smart Nik Orders', 'smart-nik-orders' ),
 		'callback'               => array( Privacy::class, 'export' ),
 	);
 	return $exporters;

@@ -17,7 +17,7 @@ Store a number and run the missing steps on `plugins_loaded` or `admin_init`:
 
 ```php
 public static function maybe_upgrade(): void {
-	$from = (int) get_option( 'smart_orders_db_version', 0 );
+	$from = (int) get_option( 'smartnik_orders_db_version', 0 );
 	if ( $from >= self::DB_VERSION ) {
 		return;
 	}
@@ -27,7 +27,7 @@ public static function maybe_upgrade(): void {
 	if ( $from < 2 ) {
 		self::rename_status_values();
 	}
-	update_option( 'smart_orders_db_version', self::DB_VERSION, true );
+	update_option( 'smartnik_orders_db_version', self::DB_VERSION, true );
 }
 ```
 
@@ -42,7 +42,7 @@ A "Delete all data when the plugin is deleted" setting, off by default. `uninsta
 ```php
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
-$settings = get_option( 'smart_orders_settings' );
+$settings = get_option( 'smartnik_orders_settings' );
 if ( ! is_array( $settings ) || empty( $settings['delete_data'] ) ) {
 	return;
 }
