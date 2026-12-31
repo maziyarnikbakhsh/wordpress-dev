@@ -19,7 +19,7 @@ Result: a report the owner can decide with. **Nothing is changed**, not even an 
    | Entry point | Who can reach it | Permission | Nonce or signature | Ownership | Validation | Output | Result |
    | --- | --- | --- | --- | --- | --- | --- | --- |
 
-   Begin with what visitors and customers can reach. Follow each input to where it ends: SQL, HTML, file, remote call, `eval`, redirect, email.
+   Begin with what visitors and customers can reach. Follow each input to where it ends: SQL, HTML, file, remote call, `eval`, redirect, email, and settings, roles or a login (privilege escalation, `security.md`).
 4. **Hidden risks.** Obfuscated code (`eval`, `base64_decode`, `gzinflate`, `str_rot13`, long encoded strings), calls to unknown hosts, created administrators, licence bypasses, keys in the code, old libraries with known holes. For public plugins, look up known vulnerabilities of this version (WPScan, Patchstack, NVD) and link the source.
 5. **Quality.** The areas below, with examples rather than long lists.
 6. **Behaviour,** when the plugin may be started: the full `check_plugin.mjs`. For a suspected hole, a harmless proof in that throwaway WordPress.
@@ -29,7 +29,7 @@ Result: a report the owner can decide with. **Nothing is changed**, not even an 
 
 | Level | Meaning | Example |
 | --- | --- | --- |
-| Critical | A visitor takes over the site or gets all data | SQL injection without login, upload of PHP |
+| Critical | A visitor, or anyone who can register, takes over the site or gets all data | SQL injection without login, upload of PHP, a subscriber who can make themselves administrator |
 | High | Large harm with a customer account, or money or personal data at risk | other people's orders by changing the ID, unpaid order marked as paid |
 | Medium | Needs a click by an administrator or special circumstances; or data can be lost | missing nonce on "delete", stored script from an editor |
 | Low | Little effect, or a second protection is missing | version shown, missing escaping of a fixed value |

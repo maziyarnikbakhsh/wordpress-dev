@@ -26,6 +26,19 @@ public static function delete_entry(): void {
 }
 ```
 
+## Users, roles and settings (privilege escalation)
+
+A small hole here gives away the whole site, so check these first in every audit:
+
+- **Settings:** the option name in `update_option()`, `delete_option()` and `update_site_option()` never comes from a request; an import writes only the plugin's own keys. With a free name, anyone sets `users_can_register` to 1 and `default_role` to `administrator`.
+- **User meta:** the key in `update_user_meta()` comes from a fixed list. `wp_capabilities` and `wp_user_level` (with the site's table prefix) are roles, not profile fields. Do not loop over `$_POST` to save a profile.
+- **Roles:** a registration form never takes the role from the request; the server sets a fixed low one. `wp_insert_user()`, `wp_update_user()`, `set_role()` and `add_cap()` get named fields only, never the whole request. Changing a role needs `current_user_can( 'promote_user', $user_id )`.
+- **Other accounts:** changing an email, password or profile needs `current_user_can( 'edit_user', $user_id )`. Without a login: only a valid key from `check_password_reset_key()`.
+- **Login:** `wp_set_auth_cookie()` and `wp_set_current_user()` only after the server itself checked the password, one-time code or signed token, and for exactly the account it was issued to. A user ID, email or phone number from the request proves nothing. With social login, verify the token with the provider and that the email is confirmed there.
+- **Code and extensions:** installing, activating or deleting plugins and themes needs its own capability (`install_plugins`, `activate_plugins`) beside the nonce. No `call_user_func()`, `new $class`, `extract()` or `do_shortcode()` with a value from a request.
+
+Try each as a visitor and as a subscriber: a nonce that is printed on a public page is known to both.
+
 ## REST
 
 - Every route has a `permission_callback`. `__return_true` only for data that is really public, with a comment that says so.
@@ -91,7 +104,7 @@ Verify the signature over the raw body with `hash_equals()`, refuse old timestam
 
 1. List all entry points: search for `wp_ajax_`, `admin_post_`, `register_rest_route`, `add_shortcode`, `register_block_type`, `woocommerce_api_`, `$_GET`, `$_POST`, `$_REQUEST`, `$_COOKIE`, `$_FILES`, `php://input`.
 2. Check the five steps above for each and write the result down.
-3. List the dangerous endings: `$wpdb->`, `echo`, `innerHTML`, `file_put_contents`, `unlink`, `include`, `unserialize`, `wp_remote_`, `wp_redirect`, `eval`, `exec`. Follow each input to them.
+3. List the dangerous endings: `$wpdb->`, `echo`, `innerHTML`, `file_put_contents`, `unlink`, `include`, `unserialize`, `wp_remote_`, `wp_redirect`, `eval`, `exec`, `update_option`, `update_user_meta`, `wp_insert_user`, `wp_update_user`, `set_role`, `add_cap`, `wp_set_auth_cookie`, `call_user_func`, `extract`, `do_shortcode`. Follow each input to them.
 4. Report only what has a real path from an attacker to a result. Say what was not checked.
 
 For a separate review: `apx-security-review`, `wordpress-devkit:security-audit` or `claude-security` when installed.
