@@ -4,9 +4,10 @@
  *
  *   node scaffold_plugin.mjs <parent-dir> --name "Smart Orders" [options]
  *
- *   --brand smart-nik|azarpixel|client   defaults for author, slug and prefix (assets/brands.json; default smart-nik)
+ *   --author, --author-uri               the developer's name and website: ask the user, there is no default (references/intake.md)
+ *   --brand smart-nik|azarpixel|client   defaults for slug and prefix (assets/brands.json; default smart-nik)
  *   --slug, --prefix, --namespace        derived from the name when left out; prefix is lower_snake, 4+ letters
- *   --description, --author, --author-uri
+ *   --description
  *   --with woocommerce,rest,table,privacy,wporg   privacy needs table
  *   --capability manage_options          manage_woocommerce by default with woocommerce
  *   --wp 6.5 --php 8.1 --wc 9.0          lowest supported versions
@@ -54,7 +55,12 @@ if (opt.smartwp) {
 	if (!existsSync(join(opt.smartwp, 'loader.php'))) fail(`No loader.php in ${opt.smartwp}`);
 	features.add('smartwp');
 }
-if (opt['author-uri']) features.add('author_uri');
+if (opt['author-uri']) {
+	const uri = /^https?:\/\//i.test(opt['author-uri']) ? opt['author-uri'] : `https://${opt['author-uri']}`;
+	if (!URL.canParse(uri) || !/^[^\s'"<>*]+\.[^\s'"<>*]+$/.test(uri)) fail(`Bad --author-uri: ${opt['author-uri']}. Pass a website address such as https://example.com.`);
+	opt['author-uri'] = uri;
+	features.add('author_uri');
+}
 
 const current = async (url, pick, fallback) => {
 	try {
@@ -70,7 +76,7 @@ const [wpNow, wcNow] = await Promise.all([
 const values = {
 	__SLUG__: slug, __PREFIX__: prefix, __NS__: namespace, __NAME__: opt.name,
 	__DESCRIPTION__: opt.description || `${opt.name}.`,
-	__AUTHOR__: opt.author || brand.author || 'AUTHOR NEEDED', __AUTHOR_URI__: opt['author-uri'] || '',
+	__AUTHOR__: opt.author || 'AUTHOR NEEDED', __AUTHOR_URI__: opt['author-uri'] || '',
 	__WP__: opt.wp || '6.5', __PHP__: opt.php || '8.1', __WC__: opt.wc || '9.0', __WC_TESTED__: wcNow, __WP_TESTED__: wpNow,
 	__CAPABILITY__: opt.capability || (features.has('woocommerce') ? 'manage_woocommerce' : 'manage_options'),
 	__UPDATE_SERVER__: (opt['update-server'] || '').replace(/\/+$/, ''), __UPDATE_KEY__: opt['update-key'] || '',
@@ -103,7 +109,8 @@ for (const part of ['base', 'rest', 'table', 'privacy', 'wporg']) {
 if (opt.smartwp) cpSync(opt.smartwp, join(target, 'lib', 'update-client'), { recursive: true });
 
 console.log(JSON.stringify({ target, slug, prefix: `${prefix}_`, namespace, features: [...features] }, null, 2));
-if (!opt.author && !brand.author) console.log('Set the author: pass --author, or replace AUTHOR NEEDED in the main file.');
+if (!opt.author) console.log('No developer name: ask the user, then replace AUTHOR NEEDED in the main file.');
+if (!opt['author-uri']) console.log('No developer website: ask the user, then add an Author URI line to the main file.');
 console.log('Next: replace the example setting, route and table with the real ones, then run translate.mjs and check_plugin.mjs.');
 if (brand.uiKit) console.log('Admin design: scripts/install_ui_kit.mjs and references/ui-kit.md.');
 if (brand.smartwp && !opt.smartwp && !features.has('wporg')) console.log('No update client: pass --smartwp, --update-server and --update-key, or add it later (references/release.md).');

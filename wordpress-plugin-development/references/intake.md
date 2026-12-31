@@ -2,6 +2,23 @@
 
 Ask only for a new plugin or a large feature. A bug fix, a small change or a request that already gives the answers gets no questions. Never ask what the code, the site or the project's `CLAUDE.md` can tell you.
 
+## First question: the developer
+
+Ask this before everything else for a new plugin and for a rewrite, unless this conversation or the project's `CLAUDE.md` already answers it:
+
+> What is the developer's (or agency's) name, and the address of their website?
+
+Free text, with no recommendation and no guessed default: not the brand's owner, not the Git or computer user name. In a rewrite, name the author and website in the old header and ask whether they stay. The question may open the same round as the ones below; it does not count towards the seven.
+
+Use the answers in:
+
+- `Author` and `Author URI` of the main file: `scaffold_plugin.mjs --author "…" --author-uri https://…`
+- the developer line of the admin screens: `by` in the Smart Nik kit (`ui-kit.md`), `wpui-brand__by` in the neutral kit (`components.md`)
+
+No website: leave out `Author URI` and the developer line. Question skipped: do not invent a name; `AUTHOR NEEDED` stays in the header and `check_plugin.mjs` fails until it is filled in.
+
+## The other questions
+
 Ask in the user's language, all in one round, each with a recommended answer, so that "yes" accepts everything. At most seven:
 
 1. **Goal:** what must be possible afterwards that is not possible now? One sentence, and one thing that is out of scope.
@@ -18,7 +35,7 @@ Then write a short plan and wait for the go: screens, entry points (routes, AJAX
 
 | | Smart Nik (default) | AzarPixel | Client |
 | --- | --- | --- | --- |
-| Author header | Maziyar Nikbakhsh | AzarPixel | ask |
+| Author and website | ask, first question | ask, first question | ask, first question |
 | Slug, text domain | `smart-<name>` | `apx-<name>` | `<client>-<name>` |
 | Prefix (options, hooks, tables) | `smart_<name>_` or a unique short one | `apx_<name>_` | `<client>_<name>_` |
 | Namespace | `Smart<Name>\` | `AzarPixel\<Name>\` | `<Client>\<Name>\` |

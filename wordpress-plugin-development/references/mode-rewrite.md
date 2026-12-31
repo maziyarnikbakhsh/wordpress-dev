@@ -16,7 +16,7 @@ Do a short audit first (`mode-audit.md`), recommend one of the two with the reas
 
 ## Questions
 
-One round, only what the code does not answer:
+First the developer's name and website address (`intake.md`): the header's current ones, or new ones? Then one round, only what the code does not answer:
 
 1. Why rewrite, and what must be better afterwards?
 2. Same plugin (same folder, an update keeps everything) or a new one next to it (with an import)? Recommend the same one when sites already use it.

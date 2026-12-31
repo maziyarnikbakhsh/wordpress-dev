@@ -36,6 +36,8 @@ Script paths here and in the references are relative to this skill's folder: run
 | **2. Rewrite** | an existing plugin built again, same data ("بازنویسی") | `references/mode-rewrite.md` | after the inventory and decision table are approved |
 | **3. Audit** | an opinion on quality and security ("بررسی", "ارزیابی", "امن است؟") | `references/mode-audit.md` | never |
 
+**Modes 1 and 2 begin with one question: the developer's (or agency's) name and website address** (`references/intake.md`). Never guess them. An audit, a bug fix and a small change do not ask: an existing plugin keeps its author.
+
 Say in one line which mode you are in. If the request fits more than one, ask one question with these three as the choices. "Check it and fix it" is mode 3 first, then the fixes the user picks.
 
 Smaller work needs no mode:

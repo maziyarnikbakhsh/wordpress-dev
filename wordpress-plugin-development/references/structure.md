@@ -42,7 +42,8 @@ smart-orders/
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  woocommerce
- * Author:            Maziyar Nikbakhsh
+ * Author:            <developer's name: ask, intake.md>
+ * Author URI:        <developer's website>
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       smart-orders
