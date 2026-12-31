@@ -1,6 +1,6 @@
 ---
 name: wp-plugin-development
-description: "Use when building a WordPress plugin from scratch, rewriting an existing one, assessing the code quality and security of a plugin (audit, review), or changing and upgrading one: architecture and hooks, activation/upgrade/uninstall, settings and admin UI (Smart Nik UI kit or neutral kit, RTL + LTR, light/dark), security (capabilities, nonces, validation, escaping, SQL, uploads, webhooks), data and cron, personal data, translation and Persian, multilingual sites with WPML or Polylang, WooCommerce extensions (HPOS, block and shortcode checkout, payment, shipping, emails, multi-currency), testing, GitHub versioning, installable release zips and SmartWP updates. Not for themes: use wordpress-mcp-theme-architect, wordpress-custom-theme or wp-block-themes."
+description: "Use when building a WordPress plugin from scratch, rewriting an existing one, assessing the code quality and security of a plugin (audit, review), or changing and upgrading one: architecture and hooks, activation/upgrade/uninstall, settings and admin UI (Smart Nik UI kit or neutral kit, RTL + LTR, light/dark), security (capabilities, nonces, validation, escaping, SQL, uploads, webhooks), data and cron, personal data, translation and Persian, multilingual sites with WPML or Polylang, WooCommerce extensions (HPOS, block and shortcode checkout, payment, shipping, emails, multi-currency), testing, GitHub versioning, installable release zips and SmartWP updates. Not for themes: use wordpress-custom-theme or wp-block-themes."
 compatibility: "Targets WordPress 7.0+ (PHP 7.4.0+); new plugins default to WordPress 6.5+ and PHP 8.1+ as their lowest versions. Filesystem-based agent with bash + node. Some workflows require WP-CLI."
 ---
 
@@ -10,7 +10,7 @@ Build plugins that are safe, work in several languages and with current WooComme
 
 ## When to use
 
-Any work on a plugin or must-use plugin. Not for theme design or theme templates: that is `wordpress-mcp-theme-architect`, `wordpress-custom-theme` or `wp-block-themes`. A feature that must survive a theme change belongs in a plugin, also when it is requested during theme work.
+Any work on a plugin or must-use plugin. Not for theme design or theme templates: that is `wordpress-custom-theme` or `wp-block-themes`. A feature that must survive a theme change belongs in a plugin, also when it is requested during theme work.
 
 ## Inputs required
 
